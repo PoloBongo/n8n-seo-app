@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport SEO Détaillé</title>
+    <meta name="description" content="Interface de rapport SEO détaillé avec analyse par items et mode sombre">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3b82f6",
+                        secondary: "#64748b",
+                        success: "#10b981",
+                        warning: "#f59e0b",
+                        danger: "#ef4444",
+                        info: "#3b82f6",
+                        dark: {
+                            50: '#f9fafb',
+                            100: '#f3f4f6',
+                            200: '#e5e7eb',
+                            300: '#d1d5db',
+                            400: '#9ca3af',
+                            500: '#6b7280',
+                            600: '#4b5563',
+                            700: '#374151',
+                            800: '#1f2937',
+                            900: '#111827',
+                            950: '#030712'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<bod>
+    <div class="min-h-screen bg-gray-50 dark:bg-dark-900 transition-colors duration-300">
+        <!-- Theme Toggle -->
+        <div class="fixed top-4 right-4 z-50">
+            <button id="themeToggle" class="p-3 bg-white dark:bg-dark-700 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 dark:border-dark-600">
+                <i class="fas fa-moon text-gray-600 dark:text-yellow-400 text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Header -->
+        <header class="bg-white dark:bg-dark-800 shadow-sm border-b border-gray-200 dark:border-dark-700">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-chart-line text-2xl text-primary dark:text-blue-400"></i>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Rapport SEO Détaillé</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="px-4 py-2 bg-primary dark:bg-blue-600 text-white rounded-lg hover:bg-blue-700 dark:hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-download mr-2"></i>Exporter
+                        </button>
+                        <button class="px-4 py-2 border border-gray-300 dark:border-dark-600 rounded-lg hover:bg-gray-50 dark:hover:bg-dark-700 transition-colors text-gray-700 dark:text-gray-300">
+                            <i class="fas fa-cog mr-2"></i>Paramètres
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm p-6 border-l-4 border-success dark:border-green-500 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Score Global</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">87%</p>
+                        </div>
+                        <i class="fas fa-trophy text-2xl text-success dark:text-green-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm p-6 border-l-4 border-warning dark:border-yellow-500 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Problèmes à Corriger</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">12</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle text-2xl text-warning dark:text-yellow-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm p-6 border-l-4 border-danger dark:border-red-500 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Critiques</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">3</p>
+                        </div>
+                        <i class="fas fa-fire text-2xl text-danger dark:text-red-400"></i>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm p-6 border-l-4 border-info dark:border-blue-500 transition-colors duration-300">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Gain Potentiel</p>
+                            <p class="text-3xl font-bold text-gray-900 dark:text-white">+23%</p>
+                        </div>
+                        <i class="fas fa-chart-line text-2xl text-info dark:text-blue-400"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Perfect Score Section -->
+            <div class="bg-success/10 dark:bg-green-500/10 border border-success/20 dark:border-green-500/20 rounded-lg p-6 mb-8 transition-colors duration-300">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-check-circle text-2xl text-success dark:text-green-400"></i>
+                        <div>
+                            <h2 class="text-xl font-semibold text-gray-900 dark:text-white">Items Parfaits</h2>
+                            <p class="text-gray-600 dark:text-gray-400">Ces items ont atteint le score maximum de 100%</p>
+                        </div>
+                    </div>
+                    <button class="px-4 py-2 bg-success dark:bg-green-600 text-white rounded-lg hover:bg-green-600 dark:hover:bg-green-700 transition-colors">
+                        <i class="fas fa-eye mr-2"></i>Consulter les Rapports
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEO Items Grid -->
+            <div class="space-y-6" id="seoItemsContainer">
+                <!-- Item 1 -->
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm border border-gray-200 dark:border-dark-700 overflow-hidden transition-colors duration-300">
+                    <div class="border-b border-gray-200 dark:border-dark-700 bg-gray-50 dark:bg-dark-700 px-6 py-4 transition-colors duration-300">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <span class="px-3 py-1 bg-danger dark:bg-red-600 text-white text-sm font-medium rounded-full">Critique</span>
+                                <span class="px-3 py-1 bg-warning dark:bg-yellow-600 text-white text-sm font-medium rounded-full">Haute Priorité</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Catégorie: Performance</span>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-lg font-semibold text-danger dark:text-red-400">Score: 45%</span>
+                                <button class="text-primary dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Left Column -->
+                            <div class="space-y-6">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Temps de Chargement des Images</h3>
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <div class="flex-1">
+                                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+                                                <span>Actuel: 45%</span>
+                                                <span>Objectif: 100%</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 dark:bg-dark-600 rounded-full h-2">
+                                                <div class="bg-danger dark:bg-red-500 h-2 rounded-full" style="width: 45%"></div>
+                                            </div>
+                                            <span class="text-sm text-danger dark:text-red-400">Écart: -55%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Impact Utilisateur</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">Élevé</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Impact SEO</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">Critique</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Description du Problème</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Les images ne sont pas optimisées pour le web, ce qui ralentit considérablement le temps de chargement des pages.</p>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Cause Racine</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Absence de compression et de format WebP, tailles d"images non adaptées.</p>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="space-y-6">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Ressources Affectées</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">156 pages</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Temps Estimé</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">2-3 heures</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Quick Fix</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Implémenter le lazy loading et convertir les images en WebP.</p>
+                                </div>
+
+                                <div class="bg-warning/10 dark:bg-yellow-500/10 border border-warning/20 dark:border-yellow-500/20 rounded-lg p-4 transition-colors duration-300">
+                                    <h4 class="font-semibold text-warning dark:text-yellow-400 mb-2">Avertissements</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Vérifier la compatibilité WebP avec les navigateurs cibles.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Information (Collapsible) -->
+                        <div class="mt-8 border-t border-gray-200 dark:border-dark-700 pt-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div class="space-y-4">
+                                    <div>
+                                        <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Étapes de Correction</h5>
+                                        <ul class="list-disc list-inside text-gray-700 dark:text-gray-300 space-y-1">
+                                            <li>Analyser les images existantes</li>
+                                            <li>Configurer la conversion WebP</li>
+                                            <li>Implémenter le lazy loading</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Fichiers à Modifier</h5>
+                                        <p class="text-gray-700 dark:text-gray-300">.htaccess, configuration serveur, templates d"images</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Compétences Requises</h5>
+                                        <p class="text-gray-700 dark:text-gray-300">Développement frontend, optimisation web</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Outils de Validation</h5>
+                                        <p class="text-gray-700 dark:text-gray-300">Google PageSpeed Insights, GTmetrix</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-4">
+                                    <div>
+                                        <h5 class="font-semibold text-gray-900 dark:text-white mb-2">Gain Potentiel</h5>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600 dark:text-gray-400">Score SEO:</span>
+                                                <span class="font-semibold text-success dark:text-green-400">+15%</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span class="text-gray-600 dark:text-gray-400">Performance:</span>
+                                                <span class="font-semibold text-success dark:text-green-400">+40%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="bg-white dark:bg-dark-800 rounded-lg shadow-sm border border-gray-200 dark:border-dark-700 overflow-hidden transition-colors duration-300">
+                    <div class="border-b border-gray-200 dark:border-dark-700 bg-gray-50 dark:bg-dark-700 px-6 py-4 transition-colors duration-300">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <span class="px-3 py-1 bg-warning dark:bg-yellow-600 text-white text-sm font-medium rounded-full">Moyen</span>
+                                <span class="px-3 py-1 bg-info dark:bg-blue-600 text-white text-sm font-medium rounded-full">Priorité Moyenne</span>
+                                <span class="text-sm text-gray-600 dark:text-gray-400">Catégorie: Contenu</span>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-lg font-semibold text-warning dark:text-yellow-400">Score: 72%</span>
+                                <button class="text-primary dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <!-- Left Column -->
+                            <div class="space-y-6">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Balises Meta Manquantes</h3>
+                                    <div class="flex items-center space-x-4 mb-4">
+                                        <div class="flex-1">
+                                            <div class="flex justify-between text-sm text-gray-600 dark:text-gray-400 mb-1">
+                                                <span>Actuel: 72%</span>
+                                                <span>Objectif: 100%</span>
+                                            </div>
+                                            <div class="w-full bg-gray-200 dark:bg-dark-600 rounded-full h-2">
+                                                <div class="bg-warning dark:bg-yellow-500 h-2 rounded-full" style="width: 72%"></div>
+                                            </div>
+                                            <span class="text-sm text-warning dark:text-yellow-400">Écart: -28%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Impact Utilisateur</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">Faible</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Impact SEO</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">Moyen</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Description du Problème</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Absence de balises meta description sur 30% des pages.</p>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Cause Racine</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Génération automatique incomplète des meta descriptions.</p>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div class="space-y-6">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Ressources Affectées</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">48 pages</p>
+                                    </div>
+                                    <div class="bg-gray-50 dark:bg-dark-700 rounded-lg p-4 transition-colors duration-300">
+                                        <p class="text-sm text-gray-600 dark:text-gray-400">Temps Estimé</p>
+                                        <p class="font-semibold text-gray-900 dark:text-white">1 heure</p>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-semibold text-gray-900 dark:text-white mb-2">Quick Fix</h4>
+                                    <p class="text-gray-700 dark:text-gray-300">Ajouter des meta descriptions manquantes via le CMS.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-100 dark:bg-dark-800 border-t border-gray-200 dark:border-dark-700 mt-12 transition-colors duration-300">
+            <div class="container mx-auto px-4 py-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4">SEO Analytics</h3>
+                        <p class="text-gray-600 dark:text-gray-400">Outil d"analyse et d"optimisation SEO avancé</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Contact</h3>
+                        <p class="text-gray-600 dark:text-gray-400">support@seo-analytics.com</p>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900 dark:text-white mb-4">Ressources</h3>
+                        <ul class="space-y-2">
+                            <li><a href="#" class="text-primary dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Documentation</a></li>
+                            <li><a href="#" class="text-primary dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Blog SEO</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-200 dark:border-dark-700 mt-8 pt-8 text-center text-gray-600 dark:text-gray-400">
+                    <p>&copy; 2024 SEO Analytics. Tous droits réservés.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // Theme toggle functionality
+        document.addEventListener("DOMContentLoaded", function() {
+            const themeToggle = document.getElementById("themeToggle");
+            const themeIcon = themeToggle.querySelector("i");
+            
+            // Check for saved theme preference or default to light
+            const currentTheme = localStorage.getItem("theme") || "light";
+            
+            // Apply the saved theme
+            if (currentTheme === "dark") {
+                document.documentElement.classList.add("dark");
+                themeIcon.classList.replace("fa-moon", "fa-sun");
+            }
+            
+            // Toggle theme
+            themeToggle.addEventListener("click", function() {
+                if (document.documentElement.classList.contains("dark")) {
+                    document.documentElement.classList.remove("dark");
+                    localStorage.setItem("theme", "light");
+                    themeIcon.classList.replace("fa-sun", "fa-moon");
+                    themeIcon.classList.remove("text-yellow-400");
+                    themeIcon.classList.add("text-gray-600");
+                } else {
+                    document.documentElement.classList.add("dark");
+                    localStorage.setItem("theme", "dark");
+                    themeIcon.classList.replace("fa-moon", "fa-sun");
+                    themeIcon.classList.remove("text-gray-600");
+                    themeIcon.classList.add("text-yellow-400");
+                }
+            });
+
+            // Toggle item details
+            const toggleButtons = document.querySelectorAll("button .fa-chevron-down");
+            
+            toggleButtons.forEach(button => {
+                button.parentElement.addEventListener("click", function() {
+                    const item = this.closest(".bg-white, .dark\\:bg-dark-800");
+                    const details = item.querySelector(".border-t");
+                    
+                    if (details) {
+                        details.classList.toggle("hidden");
+                        const icon = this.querySelector("i");
+                        if (icon.classList.contains("fa-chevron-down")) {
+                            icon.classList.replace("fa-chevron-down", "fa-chevron-up");
+                        } else {
+                            icon.classList.replace("fa-chevron-up", "fa-chevron-down");
+                        }
+                    }
+                });
+            });
+
+            // Navigation handling
+            const links = document.querySelectorAll("a");
+            links.forEach(link => {
+                link.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    // Add your navigation logic here
+                    console.log("Navigation to:", this.getAttribute("href"));
+                });
+            });
+        });
+
+        // Sample SEO data structure
+        const seoItemsData = [
+            {
+                "categorie": "Performance",
+                "titre": "Temps de Chargement des Images",
+                "scoreActuel": 45,
+                "scoreObjectif": 100,
+                "ecartScore": -55,
+                "severite": "Critique",
+                "priorite": "Haute",
+                "scorePriorite": 95,
+                "descriptionProbleme": "Les images ne sont pas optimisées pour le web, ce qui ralentit considérablement le temps de chargement des pages.",
+                "causeRacine": "Absence de compression et de format WebP, tailles d'images non adaptées.",
+                "ressourcesAffectees": ["page-accueil", "page-produits", "page-blog"],
+                "nbRessourcesAffectees": 156,
+                "impactUtilisateur": "Élevé",
+                "impactSEO": "Critique",
+                "impactPerformance": "Élevé",
+                "quickFix": "Implémenter le lazy loading et convertir les images en WebP.",
+                "impactQuickFix": "Moyen",
+                "etapesCorrection": [
+                    "Analyser les images existantes",
+                    "Configurer la conversion WebP",
+                    "Implémenter le lazy loading"
+                ],
+                "nbEtapes": 3,
+                "fichiersAModifier": [".htaccess", "config/images.js", "templates/components"],
+                "exemplesCode": "// Configuration WebP\nconst webpConfig = {\n  quality: 80,\n  maxWidth: 1920\n}",
+                "configServeur": "Activer le module WebP et configurer la compression",
+                "dependances": ["sharp", "imagemin-webp"],
+                "avertissements": "Vérifier la compatibilité WebP avec les navigateurs cibles.",
+                "tempsEstime": "2-3 heures",
+                "difficulte": "Intermédiaire",
+                "competencesRequises": "Développement frontend, optimisation web",
+                "prerequis": "Accès serveur, connaissances en optimisation d'images",
+                "procedureTest": "Vérifier les temps de chargement avant/après avec PageSpeed Insights",
+                "resultatAttendu": "Réduction de 40% du temps de chargement des images",
+                "metriquesASuivre": ["LCP", "FID", "CLS"],
+                "outilsValidation": ["Google PageSpeed Insights", "GTmetrix", "WebPageTest"],
+                "gainScore": "+15%",
+                "gainScoreNumerique": 15,
+                "gainPerformance": "+40%",
+                "valeurSEO": "Élevée",
+                "ratioEffortImpact": "Excellent",
+                "impactBusiness": "Amélioration du taux de conversion",
+                "problemesLies": ["Core Web Vitals", "Expérience utilisateur"],
+                "ressourcesDocumentation": ["https://developers.google.com/web/tools/lighthouse", "https://web.dev/optimize-images/"],
+                "nbRessources": 5,
+                "solutionsAlternatives": ["Utiliser CDN pour les images", "Implémenter responsive images"],
+                "nbAlternatives": 2,
+                "resumeExec": "Optimiser les images pour améliorer les performances et le SEO"
+            },
+            {
+                "categorie": "Contenu",
+                "titre": "Balises Meta Manquantes",
+                "scoreActuel": 72,
+                "scoreObjectif": 100,
+                "ecartScore": -28,
+                "severite": "Moyen",
+                "priorite": "Moyenne",
+                "scorePriorite": 65,
+                "descriptionProbleme": "Absence de balises meta description sur 30% des pages.",
+                "causeRacine": "Génération automatique incomplète des meta descriptions.",
+                "ressourcesAffectees": ["page-contact", "page-services", "page-about"],
+                "nbRessourcesAffectees": 48,
+                "impactUtilisateur": "Faible",
+                "impactSEO": "Moyen",
+                "impactPerformance": "Nul",
+                "quickFix": "Ajouter des meta descriptions manquantes via le CMS.",
+                "impactQuickFix": "Faible",
+                "etapesCorrection": [
+                    "Identifier les pages sans meta description",
+                    "Rédiger des descriptions optimisées",
+                    "Implémenter dans le CMS"
+                ],
+                "nbEtapes": 3,
+                "fichiersAModifier": ["templates/meta.html", "cms/config.json"],
+                "exemplesCode": "<meta name=\"description\" content=\"Description optimisée pour le SEO\">",
+                "configServeur": "Aucune configuration serveur requise",
+                "dependances": [],
+                "avertissements": "Éviter le duplicate content dans les meta descriptions",
+                "tempsEstime": "1 heure",
+                "difficulte": "Facile",
+                "competencesRequises": "Rédaction SEO, utilisation CMS",
+                "prerequis": "Accès au CMS, connaissances en rédaction SEO",
+                "procedureTest": "Vérifier la présence des meta descriptions via l'inspecteur de code",
+                "resultatAttendu": "100% des pages avec meta descriptions uniques",
+                "metriquesASuivre": ["Taux de clic", "Positionnement"],
+                "outilsValidation": ["Google Search Console", "Screaming Frog"],
+                "gainScore": "+8%",
+                "gainScoreNumerique": 8,
+                "gainPerformance": "0%",
+                "valeurSEO": "Moyenne",
+                "ratioEffortImpact": "Bon",
+                "impactBusiness": "Amélioration du CTR dans les résultats de recherche",
+                "problemesLies": ["Duplicate content", "Balises title"],
+                "ressourcesDocumentation": ["https://developers.google.com/search/docs/appearance/snippet", "https://moz.com/learn/seo/meta-description"],
+                "nbRessources": 3,
+                "solutionsAlternatives": ["Génération automatique améliorée", "Template par défaut"],
+                "nbAlternatives": 2,
+                "resumeExec": "Compléter les meta descriptions manquantes pour améliorer le CTR"
+            }
+        ];
+    </script>
+</body>
+</html>
