@@ -2,6 +2,8 @@ import AppLayout from '@/layouts/app-layout';
 import { dashboard } from '@/routes';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
+import axios from 'axios';
+import { useEffect, useState } from 'react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -10,86 +12,135 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
+interface Metrics {
+    globalScore: number | null;
+    issuesToFix: number | null;
+    critical: number | null;
+    potentialPercent: number | null;
+}
+
 export default function Dashboard() {
+    const [lastReport, setLastReport] = useState<any>(null);
+    const [metrics, setMetrics] = useState<Metrics>({
+        globalScore: null,
+        issuesToFix: null,
+        critical: null,
+        potentialPercent: null,
+    });
+
+    useEffect(() => {
+        axios
+            .get('/seo/last-report')
+            .then(async (response) => {
+                const report = response.data;
+
+                const lastReport = report;
+                setLastReport(lastReport);
+                setMetrics(lastReport.stats);
+            })
+            .catch((err) =>
+                console.error('Erreur récupération rapport SEO :', err),
+            );
+    }, []);
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard" />
             <div className="AppLayout min-h-screen bg-(--background-gray-900) transition-colors duration-300">
-                {/* <!-- Header --> */}
+                {/* Header */}
                 <header className="border-b border-gray-800 bg-(--background-gray-800) shadow-sm">
-                    <div className="container mx-auto px-4 py-4">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center space-x-3">
-                                <i className="fas fa-chart-line text-2xl text-primary dark:text-blue-400"></i>
-                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                                    Rapport SEO Détaillé
-                                </h1>
-                            </div>
-                            <div className="flex items-center space-x-4">
-                                <button className="rounded-lg bg-primary px-4 py-2 text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700">
-                                    <i className="fas fa-download mr-2"></i>
-                                    Exporter
-                                </button>
-                                <button className="dark:border-dark-600 dark:hover:bg-dark-700 rounded-lg border border-gray-300 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300">
-                                    <i className="fas fa-cog mr-2"></i>
-                                    Paramètres
-                                </button>
-                            </div>
+                    <div className="container mx-auto flex items-center justify-between px-4 py-4">
+                        <div className="flex items-center space-x-3">
+                            <i className="fas fa-chart-line text-2xl text-primary dark:text-blue-400"></i>
+                            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                                Dernier Rapport SEO Détaillé :{' '}
+                                {lastReport?.report.file_name ?? 'N/A'}
+                            </h1>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <a
+                                href={lastReport?.report.url ?? '#'}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-lg bg-primary px-4 py-2 text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"
+                            >
+                                <i className="fas fa-download mr-2"></i>
+                                Exporter
+                            </a>
+                            <button className="dark:border-dark-600 dark:hover:bg-dark-700 rounded-lg border border-gray-300 px-4 py-2 text-gray-700 transition-colors hover:bg-gray-50 dark:text-gray-300">
+                                <i className="fas fa-cog mr-2"></i>
+                                Paramètres
+                            </button>
                         </div>
                     </div>
                 </header>
 
-                {/* <!-- Main Content --> */}
+                {/* Main Content */}
                 <main className="container mx-auto px-4 py-8">
-                    {/* <!-- Summary Cards --> */}
+                    {/* Summary Cards */}
                     <div className="mb-8 grid grid-cols-1 gap-6 md:grid-cols-4">
-                        <div className="border-success rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm transition-colors duration-300 dark:border-green-500">
+                        {/* Score Global */}
+                        <div className="border-success rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm dark:border-green-500">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Score Global
                                     </p>
                                     <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        87%
+                                        {metrics.globalScore != null
+                                            ? metrics.globalScore + '%'
+                                            : 'N/A'}
                                     </p>
                                 </div>
                                 <i className="fas fa-trophy text-success text-2xl dark:text-green-400"></i>
                             </div>
                         </div>
-                        <div className="border-warning rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm transition-colors duration-300 dark:border-yellow-500">
+
+                        {/* Problèmes à Corriger */}
+                        <div className="border-warning rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm dark:border-yellow-500">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Problèmes à Corriger
                                     </p>
                                     <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        12
+                                        {metrics.issuesToFix != null
+                                            ? metrics.issuesToFix
+                                            : 'N/A'}
                                     </p>
                                 </div>
                                 <i className="fas fa-exclamation-triangle text-warning text-2xl dark:text-yellow-400"></i>
                             </div>
                         </div>
-                        <div className="border-danger rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm transition-colors duration-300 dark:border-red-500">
+
+                        {/* Critiques */}
+                        <div className="border-danger rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm dark:border-red-500">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Critiques
                                     </p>
                                     <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        3
+                                        {metrics.critical != null
+                                            ? metrics.critical
+                                            : 'N/A'}
                                     </p>
                                 </div>
                                 <i className="fas fa-fire text-danger text-2xl dark:text-red-400"></i>
                             </div>
                         </div>
-                        <div className="border-info rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm transition-colors duration-300 dark:border-blue-500">
+
+                        {/* Gain Potentiel */}
+                        <div className="border-info rounded-lg border-l-4 bg-(--background-gray-800) p-6 shadow-sm dark:border-blue-500">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-sm text-gray-600 dark:text-gray-400">
                                         Gain Potentiel
                                     </p>
                                     <p className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        +23%
+                                        {metrics.potentialPercent != null
+                                            ? metrics.potentialPercent + '%'
+                                            : 'N/A'}
                                     </p>
                                 </div>
                                 <i className="fas fa-chart-line text-info text-2xl dark:text-blue-400"></i>
@@ -122,7 +173,7 @@ export default function Dashboard() {
                     {/* <!-- SEO Items Grid --> */}
                     <div className="space-y-6" id="seoItemsContainer">
                         <div className="overflow-hidden rounded-lg border border-gray-700 bg-gray-800 shadow-sm transition-colors duration-300">
-                            <div className="bg-gray-700 border-b border-gray-700 px-6 py-4 transition-colors duration-300">
+                            <div className="border-b border-gray-700 bg-gray-700 px-6 py-4 transition-colors duration-300">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center space-x-4">
                                         <span className="bg-danger rounded-full px-3 py-1 text-sm font-medium text-white dark:bg-red-600">
@@ -177,7 +228,7 @@ export default function Dashboard() {
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-4">
-                                            <div className="bg-gray-700 rounded-lg p-4 transition-colors duration-300">
+                                            <div className="rounded-lg bg-gray-700 p-4 transition-colors duration-300">
                                                 <p className="text-sm text-gray-600 dark:text-gray-400">
                                                     Impact Utilisateur
                                                 </p>
@@ -185,7 +236,7 @@ export default function Dashboard() {
                                                     Élevé
                                                 </p>
                                             </div>
-                                            <div className="bg-gray-700 rounded-lg p-4 transition-colors duration-300">
+                                            <div className="rounded-lg bg-gray-700 p-4 transition-colors duration-300">
                                                 <p className="text-sm text-gray-600 dark:text-gray-400">
                                                     Impact SEO
                                                 </p>

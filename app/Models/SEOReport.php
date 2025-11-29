@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class SEOReport extends Model
+class SeoReport extends Model
 {
     protected $fillable = [
         'seo_job_id',
@@ -14,6 +14,6 @@ class SEOReport extends Model
     ];
 
     public function job() {
-        return $this->belongsTo(SEOJob::class);
+        return $this->belongsTo(SeoJob::class);
     }
 }

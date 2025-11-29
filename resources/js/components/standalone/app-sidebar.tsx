@@ -1,6 +1,6 @@
-import { NavFooter } from '@/components/nav-footer';
-import { NavMain } from '@/components/nav-main';
-import { NavUser } from '@/components/nav-user';
+import { NavFooter } from '@/components/standalone/nav-footer';
+import { NavMain } from '@/components/standalone/nav-main';
+import { NavUser } from '@/components/standalone/nav-user';
 import {
     Sidebar,
     SidebarContent,

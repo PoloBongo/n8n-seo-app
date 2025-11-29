@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\Api\SeoReportController;
 
 Route::get('/', function () {
     return Inertia::render('welcome', [
@@ -26,6 +27,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('seoreport');
 
     Route::post('/seo/start', [SeoController::class, 'start']);
+
+    Route::get('/seo/last-report', [SeoReportController::class, 'lastReport']);
 });
 
 require __DIR__.'/settings.php';

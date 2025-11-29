@@ -2,7 +2,7 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 
-import SeoItem from '@/components/seo/seo-item';
+import SeoItem from '@/components/seo-item/index';
 import useSeoReports from '@/hooks/use-seo-reports';
 import { seoreport } from '@/routes';
 import { useState } from 'react';
@@ -176,14 +176,20 @@ export default function SeoReportsPage({
         setCreateError(null);
 
         try {
-            await axios.post('/seo/start', {
-                user_id: clientId,
-                url: inputUrl,
-            });
+            const csrfToken = document
+                .querySelector('meta[name="csrf-token"]')
+                ?.getAttribute('content');
+
+            await axios.post(
+                '/seo/start',
+                { user_id: clientId, url: inputUrl },
+                {
+                    headers: { 'X-CSRF-TOKEN': csrfToken || '' },
+                    withCredentials: true,
+                },
+            );
 
             setInputUrl('');
-
-            // Recharge la liste des rapports
             refreshList();
         } catch (err: any) {
             setCreateError(err.response?.data?.message || err.message);

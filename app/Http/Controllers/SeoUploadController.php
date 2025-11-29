@@ -15,6 +15,7 @@ class SeoUploadController extends Controller
         \DB::table('seo_jobs')->insert([
             'user_id' => 1, // exemple
             'url' => $fileUrl,
+            'file_name' => $fileName,
             'status' => 'pending',
             'created_at' => now(),
             'updated_at' => now(),

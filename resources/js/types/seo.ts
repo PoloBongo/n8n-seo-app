@@ -1,0 +1,42 @@
+export type PotentialGain = {
+    seo: string;
+    performance: string;
+};
+
+export type Audit = {
+    priority?: string;
+    scorePriorite?: number;
+    category?: string;
+    title?: string;
+    score?: number;
+    problem?: string;
+    fix?: string;
+    impact?: string;
+    affectedResources?: string[];
+    competencesRequises?: string;
+    exemplesCode?: string;
+    configServeur?: string;
+    problemesLies?: string;
+    solutionsAlternatives?: string;
+    ressourcesDocumentation?: string[];
+    procedureTest?: string[];
+    prerequis?: string;
+    causeRacine?: string;
+    difficulte?: string;
+    ecartScore?: number;
+    targetScore?: number;
+    gapScore?: number;
+    performanceImpact?: string;
+    dependances?: string;
+    userImpact?: string;
+    seoImpact?: string;
+    quickFix?: string;
+    impactBusiness?: string;
+    etapesCorrection?: string[];
+    avertissements?: string;
+    tempsEstime?: string;
+    fichiersAModifier?: string[];
+    skillsRequired?: string;
+    outilsValidation?: string[];
+    potentialGain?: PotentialGain;
+};
