@@ -15,7 +15,7 @@ export const cleanList = (list?: string[]): string[] => {
 
     const text = list.join(' ').replace(/\r?\n/g, ' ').trim();
     const items: string[] = [];
-    const regex = /(?:\d+[\.\)]\s+)(.*?)(?=(?:\d+[\.\)]\s+|$))/gs;
+    const regex = /(?:\d+[.)]\s+)(.*?)(?=(?:\d+[.)]\s+|$))/gs;
 
     let match;
     while ((match = regex.exec(text)) !== null) {
@@ -39,22 +39,26 @@ export const cleanMultilineText = (txt?: string) =>
         ?.filter(Boolean)
         ?.filter((line, i, arr) => arr.indexOf(line) === i) ?? [];
 
-export const hasContent = (value: any): boolean => {
+export const hasContent = (value: unknown): boolean => {
     if (value === null || value === undefined) return false;
     if (typeof value === 'string' && value.trim() === '') return false;
     if (Array.isArray(value) && value.length === 0) return false;
-    if (typeof value === 'object' && value.$$typeof) {
-        const props = value.props || {};
-        if (props.items) {
-            return Array.isArray(props.items) && props.items.length > 0;
+    if (typeof value === 'object' && value !== null) {
+        const v = value as { $$typeof?: symbol; props?: any };
+        if (v.$$typeof) {
+            const props = v.props || {};
+            if (props.items) {
+                return Array.isArray(props.items) && props.items.length > 0;
+            }
+            const inner = props.children;
+            if (inner === undefined || inner === null) return false;
+            if (typeof inner === 'string' && inner.trim() === '') return false;
+            if (Array.isArray(inner) && inner.length === 0) return false;
+            return true;
         }
-        const inner = props.children;
-        if (inner === undefined || inner === null) return false;
-        if (typeof inner === 'string' && inner.trim() === '') return false;
-        if (Array.isArray(inner) && inner.length === 0) return false;
+
+        if (Object.keys(value).length === 0) return false;
         return true;
     }
-    if (typeof value === 'object' && Object.keys(value).length === 0)
-        return false;
     return true;
 };

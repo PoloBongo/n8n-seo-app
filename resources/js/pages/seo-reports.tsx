@@ -75,11 +75,11 @@ export default function SeoReportsPage({
         null,
     );
     const [loadingReport, setLoadingReport] = useState(false);
-    const [reportError, setReportError] = useState(null);
+    const [reportError, setReportError] = useState<string | null>(null);
 
     const [inputUrl, setInputUrl] = useState('');
     const [creating, setCreating] = useState(false);
-    const [createError, setCreateError] = useState(null);
+    const [createError, setCreateError] = useState<string | null>(null);
 
     async function openReport(reportId: number) {
         setSelectedReport(null);
@@ -90,82 +90,86 @@ export default function SeoReportsPage({
             const data = await fetchReport(reportId);
 
             // 🔹 Mapping des clés pour SeoItem
-            const mappedAudits = (data.audits || []).map((audit: any) => ({
-                priority: audit.priorite || 'Moyenne',
-                scorePriorite:
-                    audit.scorePriorite ||
-                    parseInt(audit.scoreActuel?.split('/')[0] || '0'),
-                category: audit.categorie || 'Catégorie inconnue',
-                title: audit.titre || 'Untitled audit',
-                score: audit.scoreActuel
-                    ? parseInt(audit.scoreActuel.split('/')[0])
-                    : null,
-                problem: audit.descriptionProbleme || '',
-                ecartScore: audit.ecartScore || 0,
-                fix: audit.quickFix || '',
-                causeRacine: audit.causeRacine || '',
-                userImpact: audit.impactUtilisateur || '',
-                performanceImpact: audit.impactPerformance || '',
-                exemplesCode: audit.exemplesCode || '',
-                competencesRequises: audit.competencesRequises || 'N/A',
-                prerequis: audit.prerequis || '',
-                configServeur: audit.configServeur || '',
-                impactBusiness: audit.impactBusiness || '',
-                problemesLies: audit.problemesLies || '',
-                solutionsAlternatives: audit.solutionsAlternatives || '',
-                procedureTest: audit.procedureTest
-                    ? Array.isArray(audit.procedureTest)
-                        ? audit.procedureTest
-                        : audit.procedureTest
-                              .split('\n') // découpe par saut de ligne
-                              .map((line: string) => line.trim()) // supprime espaces avant/après
-                              .filter((line: string) => line) // supprime les lignes vides
-                    : [],
-                ressourcesDocumentation: audit.ressourcesDocumentation
-                    ? Array.isArray(audit.ressourcesDocumentation)
-                        ? audit.ressourcesDocumentation
-                        : audit.ressourcesDocumentation
-                              .split('\n') // découpe par saut de ligne
-                              .map((line: string) => line.trim()) // supprime espaces avant/après
-                              .filter((line: string) => line) // supprime les lignes vides
-                    : [],
-                dependances: audit.dependances || '',
-                seoImpact: audit.impactSEO || '',
-                quickFix: audit.quickFix || '',
-                etapesCorrection: audit.etapesCorrection
-                    ? Array.isArray(audit.etapesCorrection)
-                        ? audit.etapesCorrection
-                        : audit.etapesCorrection
-                              .split('\n') // découpe par saut de ligne
-                              .map((line: string) => line.trim()) // supprime espaces avant/après
-                              .filter((line: string) => line) // supprime les lignes vides
-                    : [],
-                avertissements: audit.avertissements || '',
-                tempsEstime: audit.tempsEstime || '',
-                difficulte: audit.difficulte || 'N/A',
-                fichiersAModifier: audit.fichiersAModifier
-                    ? Array.isArray(audit.fichiersAModifier)
-                        ? audit.fichiersAModifier
-                        : audit.fichiersAModifier.split('\n')
-                    : [],
-                affectedResources: audit.ressourcesAffectees
-                    ? audit.ressourcesAffectees.split('\n')
-                    : [],
-                skillsRequired: audit.competencesRequises || '',
-                outilsValidation: audit.outilsValidation
-                    ? Array.isArray(audit.outilsValidation)
-                        ? audit.outilsValidation
-                        : audit.outilsValidation.split('\n')
-                    : [],
-                potentialGain: audit.gainPotentiel || {
-                    seo: '+' + audit.gainScoreNumerique + '%' || 'N/A',
-                    performance: '+' + audit.ratioEffortImpact + '%' || 'N/A',
-                },
-            }));
+            const mappedAudits = (data.audits || []).map(
+                (audit: Record<string, any>) => ({
+                    priority: audit.priorite || 'Moyenne',
+                    scorePriorite:
+                        audit.scorePriorite ||
+                        parseInt(audit.scoreActuel?.split('/')[0] || '0'),
+                    category: audit.categorie || 'Catégorie inconnue',
+                    title: audit.titre || 'Untitled audit',
+                    score: audit.scoreActuel
+                        ? parseInt(audit.scoreActuel.split('/')[0])
+                        : null,
+                    problem: audit.descriptionProbleme || '',
+                    ecartScore: audit.ecartScore || 0,
+                    fix: audit.quickFix || '',
+                    causeRacine: audit.causeRacine || '',
+                    userImpact: audit.impactUtilisateur || '',
+                    performanceImpact: audit.impactPerformance || '',
+                    exemplesCode: audit.exemplesCode || '',
+                    competencesRequises: audit.competencesRequises || 'N/A',
+                    prerequis: audit.prerequis || '',
+                    configServeur: audit.configServeur || '',
+                    impactBusiness: audit.impactBusiness || '',
+                    problemesLies: audit.problemesLies || '',
+                    solutionsAlternatives: audit.solutionsAlternatives || '',
+                    procedureTest: audit.procedureTest
+                        ? Array.isArray(audit.procedureTest)
+                            ? audit.procedureTest
+                            : audit.procedureTest
+                                  .split('\n') // découpe par saut de ligne
+                                  .map((line: string) => line.trim()) // supprime espaces avant/après
+                                  .filter((line: string) => line) // supprime les lignes vides
+                        : [],
+                    ressourcesDocumentation: audit.ressourcesDocumentation
+                        ? Array.isArray(audit.ressourcesDocumentation)
+                            ? audit.ressourcesDocumentation
+                            : audit.ressourcesDocumentation
+                                  .split('\n') // découpe par saut de ligne
+                                  .map((line: string) => line.trim()) // supprime espaces avant/après
+                                  .filter((line: string) => line) // supprime les lignes vides
+                        : [],
+                    dependances: audit.dependances || '',
+                    seoImpact: audit.impactSEO || '',
+                    quickFix: audit.quickFix || '',
+                    etapesCorrection: audit.etapesCorrection
+                        ? Array.isArray(audit.etapesCorrection)
+                            ? audit.etapesCorrection
+                            : audit.etapesCorrection
+                                  .split('\n') // découpe par saut de ligne
+                                  .map((line: string) => line.trim()) // supprime espaces avant/après
+                                  .filter((line: string) => line) // supprime les lignes vides
+                        : [],
+                    avertissements: audit.avertissements || '',
+                    tempsEstime: audit.tempsEstime || '',
+                    difficulte: audit.difficulte || 'N/A',
+                    fichiersAModifier: audit.fichiersAModifier
+                        ? Array.isArray(audit.fichiersAModifier)
+                            ? audit.fichiersAModifier
+                            : audit.fichiersAModifier.split('\n')
+                        : [],
+                    affectedResources: audit.ressourcesAffectees
+                        ? audit.ressourcesAffectees.split('\n')
+                        : [],
+                    skillsRequired: audit.competencesRequises || '',
+                    outilsValidation: audit.outilsValidation
+                        ? Array.isArray(audit.outilsValidation)
+                            ? audit.outilsValidation
+                            : audit.outilsValidation.split('\n')
+                        : [],
+                    potentialGain: audit.gainPotentiel || {
+                        seo: '+' + audit.gainScoreNumerique + '%' || 'N/A',
+                        performance:
+                            '+' + audit.ratioEffortImpact + '%' || 'N/A',
+                    },
+                }),
+            );
 
             setSelectedReport({ url: data.url, audits: mappedAudits });
-        } catch (err: any) {
-            setReportError(err.message || String(err));
+        } catch (err: unknown) {
+            if (err instanceof Error) setReportError(err.message);
+            else setReportError(String(err));
         } finally {
             setLoadingReport(false);
         }
@@ -248,32 +252,38 @@ export default function SeoReportsPage({
                 )}
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    {reports.map((r: any) => (
-                        <div
-                            key={r.id}
-                            className="rounded border border-gray-700 bg-gray-800 p-4"
-                        >
-                            <div className="flex justify-between">
-                                <div>
-                                    <div className="text-sm text-gray-400">
-                                        {new Date(
-                                            r.created_at,
-                                        ).toLocaleString()}
+                    {reports.map(
+                        (r: {
+                            id: number;
+                            url: string;
+                            created_at: string;
+                        }) => (
+                            <div
+                                key={r.id}
+                                className="rounded border border-gray-700 bg-gray-800 p-4"
+                            >
+                                <div className="flex justify-between">
+                                    <div>
+                                        <div className="text-sm text-gray-400">
+                                            {new Date(
+                                                r.created_at,
+                                            ).toLocaleString()}
+                                        </div>
+                                        <div className="text-lg font-semibold">
+                                            {r.url}
+                                        </div>
                                     </div>
-                                    <div className="text-lg font-semibold">
-                                        {r.url}
-                                    </div>
-                                </div>
 
-                                <button
-                                    onClick={() => openReport(r.id)}
-                                    className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500"
-                                >
-                                    Voir
-                                </button>
+                                    <button
+                                        onClick={() => openReport(r.id)}
+                                        className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500"
+                                    >
+                                        Voir
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ),
+                    )}
                 </div>
 
                 {/* SECTION : RAPPORT OUVERT */}

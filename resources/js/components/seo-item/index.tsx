@@ -38,7 +38,6 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
         impactBusiness = '',
         tempsEstime = '',
         fichiersAModifier = [],
-        etapesCorrection = [],
         quickFix = '',
         skillsRequired = '',
         outilsValidation = [],

@@ -12,16 +12,29 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-interface Metrics {
+interface ReportStats {
     globalScore: number | null;
     issuesToFix: number | null;
     critical: number | null;
     potentialPercent: number | null;
 }
 
+interface ReportData {
+    url: string | null;
+    file_name: string | null;
+}
+
+interface Report {
+    id: string;
+    file_name: string;
+    url: string;
+    stats: ReportStats;
+    report: ReportData;
+}
+
 export default function Dashboard() {
-    const [lastReport, setLastReport] = useState<any>(null);
-    const [metrics, setMetrics] = useState<Metrics>({
+    const [lastReport, setLastReport] = useState<Report | null>(null);
+    const [metrics, setMetrics] = useState<ReportStats>({
         globalScore: null,
         issuesToFix: null,
         critical: null,
@@ -30,7 +43,7 @@ export default function Dashboard() {
 
     useEffect(() => {
         axios
-            .get('/seo/last-report')
+            .get<Report>('/seo/last-report')
             .then(async (response) => {
                 const report = response.data;
 

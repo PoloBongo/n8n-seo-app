@@ -17,7 +17,7 @@ export default function useSeoReports({
 }: UseSeoReportsOptions) {
     const [reports, setReports] = useState([]);
     const [loadingList, setLoadingList] = useState(false);
-    const [errorList, setErrorList] = useState(null);
+    const [errorList, setErrorList] = useState<string | null>(null);
 
     const fetchList = useCallback(async () => {
         if (!clientId) return;
@@ -33,8 +33,12 @@ export default function useSeoReports({
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             setReports(data);
-        } catch (err: any) {
-            setErrorList(err.message || String(err));
+        } catch (err: unknown) {
+            if (err instanceof Error) {
+                setErrorList(err.message);
+            } else {
+                setErrorList(String(err));
+            }
         } finally {
             setLoadingList(false);
         }
