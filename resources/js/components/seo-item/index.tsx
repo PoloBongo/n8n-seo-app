@@ -16,17 +16,17 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
         category = 'Catégorie inconnue',
         title = '',
         score = null,
-        problem = '',
+        descriptionProbleme = '',
         causeRacine = '',
-        affectedResources = [],
+        ressourcesAffectees = [],
         solutionsAlternatives = '',
         ressourcesDocumentation = [],
         difficulte = '',
-        performanceImpact = '',
-        userImpact = '',
+        impactPerformance = '',
+        impactUtilisateur = '',
         configServeur = '',
         problemesLies = '',
-        seoImpact = '',
+        impactSEO = '',
         prerequis = '',
         avertissements = '',
         dependances = '',
@@ -39,7 +39,6 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
         tempsEstime = '',
         fichiersAModifier = [],
         quickFix = '',
-        skillsRequired = '',
         outilsValidation = [],
         potentialGain = { seo: '', performance: '' },
     } = audit;
@@ -62,7 +61,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
     // Nettoyage
     const cleanDocs = cleanList(ressourcesDocumentation);
     const cleanSolutions = cleanMultilineText(solutionsAlternatives);
-    const cleanSkillsRequired = cleanMultilineText(skillsRequired);
+    const cleanSkillsRequired = cleanMultilineText(competencesRequises);
     const cleanOutilsValidation = cleanList(outilsValidation);
     const cleanProcedureTest = cleanList(procedureTest);
 
@@ -108,14 +107,14 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                                 title="Impact Utilisateur"
                                 pClassName="font-semibold text-gray-900 dark:text-white"
                             >
-                                {userImpact}
+                                {impactUtilisateur}
                             </SeoSection>
 
                             <SeoSection
                                 title="Impact SEO"
                                 pClassName="font-semibold text-gray-900 dark:text-white"
                             >
-                                {seoImpact}
+                                {impactSEO}
                             </SeoSection>
                         </div>
 
@@ -126,7 +125,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
-                            {problem}
+                            {descriptionProbleme}
                         </SeoSection>
 
                         <SeoSection
@@ -146,7 +145,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
-                            {performanceImpact}
+                            {impactPerformance}
                         </SeoSection>
 
                         <SeoSection
@@ -157,16 +156,6 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
                             {configServeur}
-                        </SeoSection>
-
-                        <SeoSection
-                            title="Compétences Requises"
-                            balise="h4"
-                            divClassName=""
-                            TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
-                            pClassName="text-gray-700 dark:text-gray-300"
-                        >
-                            {competencesRequises}
                         </SeoSection>
 
                         <SeoSection
@@ -221,7 +210,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
                             <SeoSection title="Ressources Affectées">
-                                <SeoList items={affectedResources} />
+                                <SeoList items={ressourcesAffectees} />
                             </SeoSection>
 
                             <SeoSectionGroup
@@ -296,7 +285,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                                 divClassName=""
                                 TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
                             >
-                                <SeoList items={affectedResources} />
+                                <SeoList items={ressourcesAffectees} />
                             </SeoSection>
                             <SeoSection
                                 title="Fichiers à Modifier"

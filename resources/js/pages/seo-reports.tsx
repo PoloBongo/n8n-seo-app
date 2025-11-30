@@ -5,51 +5,14 @@ import { Head } from '@inertiajs/react';
 import SeoItem from '@/components/seo-item/index';
 import useSeoReports from '@/hooks/use-seo-reports';
 import { seoreport } from '@/routes';
+import { Audit, PotentialGain } from '@/types/seo';
 import { useState } from 'react';
 
 import axios from 'axios';
 
-type AuditItem = {
-    priority?: string;
-    scorePriorite?: number;
-    category?: string;
-    title?: string;
-    score?: number;
-    problem?: string;
-    fix?: string;
-    impact?: string;
-    solutionsAlternatives?: string;
-    affectedResources?: string[];
-    difficulte?: string;
-    competencesRequises?: string;
-    exemplesCode?: string;
-    prerequis?: string;
-    configServeur?: string;
-    problemesLies?: string;
-    impactBusiness?: string;
-    dependances?: string;
-    ecartScore?: number;
-    targetScore?: number;
-    userImpact?: string;
-    seoImpact?: string;
-    quickFix?: string;
-    etapesCorrection?: string[];
-    procedureTest?: string[];
-    ressourcesDocumentation?: string[];
-    avertissements?: string;
-    tempsEstime?: string;
-    fichiersAModifier?: string[];
-    skillsRequired?: string;
-    outilsValidation?: string[];
-    potentialGain?: {
-        seo: string;
-        performance: string;
-    };
-};
-
 type SeoReport = {
     url: string;
-    audits: AuditItem[];
+    audits: Audit[];
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -81,6 +44,15 @@ export default function SeoReportsPage({
     const [creating, setCreating] = useState(false);
     const [createError, setCreateError] = useState<string | null>(null);
 
+    const splitToArray = (value?: string | string[]): string[] => {
+        if (!value) return [];
+        if (Array.isArray(value)) return value;
+        return value
+            .split('\n')
+            .map((l) => l.trim())
+            .filter(Boolean);
+    };
+
     async function openReport(reportId: number) {
         setSelectedReport(null);
         setReportError(null);
@@ -90,23 +62,32 @@ export default function SeoReportsPage({
             const data = await fetchReport(reportId);
 
             // 🔹 Mapping des clés pour SeoItem
-            const mappedAudits = (data.audits || []).map(
-                (audit: Record<string, any>) => ({
-                    priority: audit.priorite || 'Moyenne',
+            const mappedAudits = (data.audits || []).map((audit: Audit) => {
+                const pg: PotentialGain = audit.potentialGain
+                    ? {
+                          seo: `+${audit.potentialGain.seo}%`,
+                          performance: `+${audit.potentialGain.performance}%`,
+                      }
+                    : {
+                          seo: 'N/A',
+                          performance: 'N/A',
+                      };
+
+                return {
+                    priority: audit.priority || 'Moyenne',
                     scorePriorite:
                         audit.scorePriorite ||
                         parseInt(audit.scoreActuel?.split('/')[0] || '0'),
-                    category: audit.categorie || 'Catégorie inconnue',
-                    title: audit.titre || 'Untitled audit',
+                    category: audit.category || 'Catégorie inconnue',
+                    title: audit.title || 'Untitled audit',
                     score: audit.scoreActuel
                         ? parseInt(audit.scoreActuel.split('/')[0])
                         : null,
-                    problem: audit.descriptionProbleme || '',
+                    descriptionProbleme: audit.descriptionProbleme || '',
                     ecartScore: audit.ecartScore || 0,
-                    fix: audit.quickFix || '',
                     causeRacine: audit.causeRacine || '',
-                    userImpact: audit.impactUtilisateur || '',
-                    performanceImpact: audit.impactPerformance || '',
+                    impactUtilisateur: audit.impactUtilisateur || '',
+                    impactPerformance: audit.impactPerformance || '',
                     exemplesCode: audit.exemplesCode || '',
                     competencesRequises: audit.competencesRequises || 'N/A',
                     prerequis: audit.prerequis || '',
@@ -114,57 +95,27 @@ export default function SeoReportsPage({
                     impactBusiness: audit.impactBusiness || '',
                     problemesLies: audit.problemesLies || '',
                     solutionsAlternatives: audit.solutionsAlternatives || '',
-                    procedureTest: audit.procedureTest
-                        ? Array.isArray(audit.procedureTest)
-                            ? audit.procedureTest
-                            : audit.procedureTest
-                                  .split('\n') // découpe par saut de ligne
-                                  .map((line: string) => line.trim()) // supprime espaces avant/après
-                                  .filter((line: string) => line) // supprime les lignes vides
-                        : [],
-                    ressourcesDocumentation: audit.ressourcesDocumentation
-                        ? Array.isArray(audit.ressourcesDocumentation)
-                            ? audit.ressourcesDocumentation
-                            : audit.ressourcesDocumentation
-                                  .split('\n') // découpe par saut de ligne
-                                  .map((line: string) => line.trim()) // supprime espaces avant/après
-                                  .filter((line: string) => line) // supprime les lignes vides
-                        : [],
+                    procedureTest: splitToArray(audit.procedureTest),
+                    ressourcesDocumentation: splitToArray(
+                        audit.ressourcesDocumentation,
+                    ),
+                    targetScore: audit.targetScore || 100,
+                    gapScore: audit.gapScore || 0,
                     dependances: audit.dependances || '',
-                    seoImpact: audit.impactSEO || '',
+                    impactSEO: audit.impactSEO || '',
                     quickFix: audit.quickFix || '',
-                    etapesCorrection: audit.etapesCorrection
-                        ? Array.isArray(audit.etapesCorrection)
-                            ? audit.etapesCorrection
-                            : audit.etapesCorrection
-                                  .split('\n') // découpe par saut de ligne
-                                  .map((line: string) => line.trim()) // supprime espaces avant/après
-                                  .filter((line: string) => line) // supprime les lignes vides
-                        : [],
+                    etapesCorrection: splitToArray(audit.etapesCorrection),
                     avertissements: audit.avertissements || '',
                     tempsEstime: audit.tempsEstime || '',
                     difficulte: audit.difficulte || 'N/A',
-                    fichiersAModifier: audit.fichiersAModifier
-                        ? Array.isArray(audit.fichiersAModifier)
-                            ? audit.fichiersAModifier
-                            : audit.fichiersAModifier.split('\n')
-                        : [],
-                    affectedResources: audit.ressourcesAffectees
-                        ? audit.ressourcesAffectees.split('\n')
-                        : [],
-                    skillsRequired: audit.competencesRequises || '',
-                    outilsValidation: audit.outilsValidation
-                        ? Array.isArray(audit.outilsValidation)
-                            ? audit.outilsValidation
-                            : audit.outilsValidation.split('\n')
-                        : [],
-                    potentialGain: audit.gainPotentiel || {
-                        seo: '+' + audit.gainScoreNumerique + '%' || 'N/A',
-                        performance:
-                            '+' + audit.ratioEffortImpact + '%' || 'N/A',
-                    },
-                }),
-            );
+                    fichiersAModifier: splitToArray(audit.fichiersAModifier),
+                    ressourcesAffectees: splitToArray(
+                        audit.ressourcesAffectees,
+                    ),
+                    outilsValidation: splitToArray(audit.outilsValidation),
+                    potentialGain: pg,
+                };
+            });
 
             setSelectedReport({ url: data.url, audits: mappedAudits });
         } catch (err: unknown) {
@@ -195,8 +146,9 @@ export default function SeoReportsPage({
 
             setInputUrl('');
             refreshList();
-        } catch (err: any) {
-            setCreateError(err.response?.data?.message || err.message);
+        } catch (err: unknown) {
+            if (err instanceof Error) setReportError(err.message);
+            else setReportError(String(err));
         } finally {
             setCreating(false);
         }

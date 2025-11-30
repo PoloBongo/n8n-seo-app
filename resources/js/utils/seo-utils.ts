@@ -1,3 +1,8 @@
+interface HasItemsOrChildren {
+    items?: unknown[];
+    children?: unknown;
+}
+
 export const priorityColors: Record<string, string> = {
     Critique: 'bg-red-600',
     Haute: 'bg-yellow-600',
@@ -43,22 +48,27 @@ export const hasContent = (value: unknown): boolean => {
     if (value === null || value === undefined) return false;
     if (typeof value === 'string' && value.trim() === '') return false;
     if (Array.isArray(value) && value.length === 0) return false;
-    if (typeof value === 'object' && value !== null) {
-        const v = value as { $$typeof?: symbol; props?: any };
+
+    if (typeof value === 'object') {
+        const v = value as { $$typeof?: symbol; props?: HasItemsOrChildren };
         if (v.$$typeof) {
-            const props = v.props || {};
+            const props = v.props ?? {};
+
             if (props.items) {
                 return Array.isArray(props.items) && props.items.length > 0;
             }
+
             const inner = props.children;
+
             if (inner === undefined || inner === null) return false;
             if (typeof inner === 'string' && inner.trim() === '') return false;
             if (Array.isArray(inner) && inner.length === 0) return false;
+
             return true;
         }
-
         if (Object.keys(value).length === 0) return false;
         return true;
     }
+
     return true;
 };
