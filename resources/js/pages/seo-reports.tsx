@@ -5,7 +5,7 @@ import { Head } from '@inertiajs/react';
 import SeoItem from '@/components/seo-item/index';
 import useSeoReports from '@/hooks/use-seo-reports';
 import { seoreport } from '@/routes';
-import { Audit, PotentialGain } from '@/types/seo';
+import { Audit } from '@/types/seo';
 import { useState } from 'react';
 
 import axios from 'axios';
@@ -60,29 +60,24 @@ export default function SeoReportsPage({
 
         try {
             const data = await fetchReport(reportId);
-
-            // 🔹 Mapping des clés pour SeoItem
             const mappedAudits = (data.audits || []).map((audit: Audit) => {
-                const pg: PotentialGain = audit.potentialGain
-                    ? {
-                          seo: `+${audit.potentialGain.seo}%`,
-                          performance: `+${audit.potentialGain.performance}%`,
-                      }
-                    : {
-                          seo: 'N/A',
-                          performance: 'N/A',
-                      };
+                const scoreActuelNum =
+                    typeof audit.scoreActuel === 'string'
+                        ? Number(audit.scoreActuel.split('/')[0])
+                        : (audit.scoreActuel ?? 0);
+
+                const scoreObjectifNum =
+                    typeof audit.scoreObjectif === 'string'
+                        ? Number(audit.scoreObjectif.split('/')[0])
+                        : (audit.scoreObjectif ?? 0);
 
                 return {
-                    priority: audit.priority || 'Moyenne',
-                    scorePriorite:
-                        audit.scorePriorite ||
-                        parseInt(audit.scoreActuel?.split('/')[0] || '0'),
-                    category: audit.category || 'Catégorie inconnue',
-                    title: audit.title || 'Untitled audit',
-                    score: audit.scoreActuel
-                        ? parseInt(audit.scoreActuel.split('/')[0])
-                        : null,
+                    severite: audit.severite || 'Inconnue',
+                    scorePriorite: audit.scorePriorite || scoreActuelNum,
+                    categorie: audit.categorie || 'Catégorie inconnue',
+                    titre: audit.titre || 'Untitled audit',
+                    scoreActuel: scoreActuelNum,
+                    scoreObjectif: scoreObjectifNum,
                     descriptionProbleme: audit.descriptionProbleme || '',
                     ecartScore: audit.ecartScore || 0,
                     causeRacine: audit.causeRacine || '',
@@ -96,14 +91,13 @@ export default function SeoReportsPage({
                     problemesLies: audit.problemesLies || '',
                     solutionsAlternatives: audit.solutionsAlternatives || '',
                     procedureTest: splitToArray(audit.procedureTest),
-                    ressourcesDocumentation: splitToArray(
-                        audit.ressourcesDocumentation,
-                    ),
-                    targetScore: audit.targetScore || 100,
+                    ressourcesDocumentation:
+                        audit.ressourcesDocumentation || '',
+                    targetScore: audit.scorePriorite || 100,
                     gapScore: audit.gapScore || 0,
                     dependances: audit.dependances || '',
                     impactSEO: audit.impactSEO || '',
-                    quickFix: audit.quickFix || '',
+                    impactQuickFix: audit.impactQuickFix || '',
                     etapesCorrection: splitToArray(audit.etapesCorrection),
                     avertissements: audit.avertissements || '',
                     tempsEstime: audit.tempsEstime || '',
@@ -112,12 +106,16 @@ export default function SeoReportsPage({
                     ressourcesAffectees: splitToArray(
                         audit.ressourcesAffectees,
                     ),
-                    outilsValidation: splitToArray(audit.outilsValidation),
-                    potentialGain: pg,
+                    outilsValidation: audit.outilsValidation || '',
+                    gainScoreNumerique: audit.gainScoreNumerique,
+                    gainPerformance: audit.gainPerformance,
                 };
             });
+            const auditsToDisplay = mappedAudits.filter(
+                (audit: Audit) => Number(audit.scoreActuel) < 100,
+            );
 
-            setSelectedReport({ url: data.url, audits: mappedAudits });
+            setSelectedReport({ url: data.url, audits: auditsToDisplay });
         } catch (err: unknown) {
             if (err instanceof Error) setReportError(err.message);
             else setReportError(String(err));

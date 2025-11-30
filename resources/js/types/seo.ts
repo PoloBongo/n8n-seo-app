@@ -1,42 +1,42 @@
-export type PotentialGain = {
-    seo: string;
-    performance: string;
+export type ExempleCode = {
+    langage: string;
+    avant: string;
+    apres: string;
 };
 
 export type Audit = {
-    priority?: string;
     scorePriorite?: number;
-    category?: string;
-    title?: string;
-    score?: number;
+    scoreActuel?: string | number;
+    scoreObjectif?: string | number;
+    categorie?: string;
+    titre?: string;
     descriptionProbleme?: string;
-    fix?: string;
     impact?: string;
     ressourcesAffectees?: string[];
     competencesRequises?: string;
-    exemplesCode?: string;
+    exemplesCode?: string | ExempleCode[];
     configServeur?: string;
     problemesLies?: string;
     solutionsAlternatives?: string;
-    ressourcesDocumentation?: string[];
+    ressourcesDocumentation?: string;
     procedureTest?: string[];
     prerequis?: string;
     causeRacine?: string;
     difficulte?: string;
     ecartScore?: number;
-    targetScore?: number;
     gapScore?: number;
     dependances?: string;
-    quickFix?: string;
+    impactQuickFix?: string;
     impactBusiness?: string;
     etapesCorrection?: string[];
     avertissements?: string;
     tempsEstime?: string;
     fichiersAModifier?: string[];
-    outilsValidation?: string[];
-    potentialGain?: PotentialGain;
-    scoreActuel?: string;
+    outilsValidation?: string;
+    gainScoreNumerique?: number;
+    gainPerformance?: number;
     impactPerformance?: string;
     impactUtilisateur?: string;
     impactSEO?: string;
+    severite?: string;
 };

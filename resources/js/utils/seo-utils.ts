@@ -1,17 +1,20 @@
-interface HasItemsOrChildren {
-    items?: unknown[];
-    children?: unknown;
-}
-
 export const priorityColors: Record<string, string> = {
-    Critique: 'bg-red-600',
-    Haute: 'bg-yellow-600',
+    CRITIQUE: 'bg-red-600',
+    ÉLEVÉE: 'bg-red-600',
+    MOYENNE: 'bg-yellow-600',
     Faible: 'bg-gray-600',
+    FAIBLE: 'bg-green-600',
+};
+
+export const difficultyBackgroundColors: Record<string, string> = {
+    Difficile: 'bg-red-500',
+    Moyenne: 'bg-yellow-500',
+    Facile: 'bg-green-500',
 };
 
 export const difficultyColors: Record<string, string> = {
     Difficile: 'text-red-500',
-    Moyen: 'text-yellow-500',
+    Moyenne: 'text-yellow-500',
     Facile: 'text-green-500',
 };
 
@@ -44,31 +47,32 @@ export const cleanMultilineText = (txt?: string) =>
         ?.filter(Boolean)
         ?.filter((line, i, arr) => arr.indexOf(line) === i) ?? [];
 
-export const hasContent = (value: unknown): boolean => {
-    if (value === null || value === undefined) return false;
-    if (typeof value === 'string' && value.trim() === '') return false;
-    if (Array.isArray(value) && value.length === 0) return false;
-
-    if (typeof value === 'object') {
-        const v = value as { $$typeof?: symbol; props?: HasItemsOrChildren };
-        if (v.$$typeof) {
-            const props = v.props ?? {};
-
-            if (props.items) {
-                return Array.isArray(props.items) && props.items.length > 0;
-            }
-
-            const inner = props.children;
-
-            if (inner === undefined || inner === null) return false;
-            if (typeof inner === 'string' && inner.trim() === '') return false;
-            if (Array.isArray(inner) && inner.length === 0) return false;
-
-            return true;
-        }
-        if (Object.keys(value).length === 0) return false;
-        return true;
-    }
+export const hasContent = (children: React.ReactNode): boolean => {
+    if (children === '[]') return false;
 
     return true;
+};
+
+export const parseArrayString = (input: string): string[] => {
+    if (!input || typeof input !== 'string') return [];
+
+    const trimmed = input.trim();
+
+    if (!trimmed.startsWith('[') || !trimmed.endsWith(']')) {
+        return [];
+    }
+
+    try {
+        const parsed = JSON.parse(trimmed);
+
+        if (!Array.isArray(parsed)) return [];
+
+        return parsed
+            .filter(
+                (item) => typeof item === 'string' && item.trim().length > 0,
+            )
+            .map((item) => item.trim());
+    } catch {
+        return [];
+    }
 };

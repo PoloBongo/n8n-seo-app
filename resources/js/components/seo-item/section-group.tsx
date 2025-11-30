@@ -1,7 +1,7 @@
 type SectionItem = {
     title: string;
     value: React.ReactNode;
-    className?: string; // pour colorer la valeur (ex: difficulté)
+    className?: string;
 };
 
 export default function SeoSectionGroup({
@@ -17,7 +17,7 @@ export default function SeoSectionGroup({
                         {s.title}
                     </p>
                     <p
-                        className={`font-semibold text-gray-900 dark:text-white ${s.className || ''}`}
+                        className={`font-semibold ${s.className || 'text-gray-900 dark:text-white'}`}
                     >
                         {s.value}
                     </p>

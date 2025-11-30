@@ -51,8 +51,8 @@ class SeoReportController extends Controller
         if (filter_var($job->url, FILTER_VALIDATE_URL)) {
             // Parse S3 URL
             $parsedUrl = parse_url($job->url);
-            $bucket = explode('.', $parsedUrl['host'])[0]; // ex: 'seo-reports-n8n-dev'
-            $key = ltrim($parsedUrl['path'], '/');        // ex: 'seo_report_1.json'
+            $bucket = explode('.', $parsedUrl['host'])[0];
+            $key = ltrim($parsedUrl['path'], '/');
 
             try {
                 $result = $this->s3->getObject([
@@ -113,32 +113,45 @@ class SeoReportController extends Controller
             ], 500);
         }
 
-        // Calcul des stats
+        // Stats
         $stats = [
-            'globalScore'    => 0,
-            'issuesToFix'    => count($items),
-            'critical'       => 0,
+            'globalScore'       => 0,
+            'issuesToFix'       => 0,
+            'critical'          => 0,
             'potentialGain'     => 0,
             'potentialPercent'  => 0,
         ];
 
         $totalCurrentPoints = 0;
         $totalMaxPoints     = 0;
+        $issuesToFix        = 0;
 
         foreach ($items as $item) {
-            $current = $item['gainScoreNumerique'] ?? 0;
-            $max = max($current, 100);
+            $currentScore = isset($item['scoreActuel'])
+                ? intval(explode('/', $item['scoreActuel'])[0])
+                : 0;
 
-            $totalCurrentPoints += $current;
-            $totalMaxPoints     += $max;
+            $maxScore = isset($item['scoreObjectif'])
+                ? intval(explode('/', $item['scoreObjectif'])[1] ?? 100)
+                : 100;
 
-            if (($item['severite'] ?? '') === 'CRITICAL') {
+            $totalCurrentPoints += $currentScore;
+            $totalMaxPoints     += $maxScore;
+
+            if ($currentScore < $maxScore) {
+                $issuesToFix++;
+            }
+
+            $severite = strtoupper($item['severite'] ?? '');
+            if (in_array($severite, ['ÉLEVÉE', 'CRITIQUE', 'MAJEURE'])) {
                 $stats['critical']++;
             }
         }
 
-        $stats['globalScore'] = $stats['issuesToFix'] > 0
-            ? round($totalCurrentPoints / $stats['issuesToFix'], 2)
+        // Statistiques finales
+        $stats['issuesToFix']   = $issuesToFix;
+        $stats['globalScore']   = $totalMaxPoints > 0
+            ? round(($totalCurrentPoints / $totalMaxPoints) * 100, 2)
             : 0;
         $stats['potentialGain'] = $totalMaxPoints - $totalCurrentPoints;
         $stats['potentialPercent'] = $totalMaxPoints > 0
@@ -147,7 +160,6 @@ class SeoReportController extends Controller
 
         return response()->json([
             'report' => $report,
-            // 'items'  => $items,
             'stats'  => $stats,
         ]);
     }

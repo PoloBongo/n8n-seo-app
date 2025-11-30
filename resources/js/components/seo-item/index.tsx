@@ -1,26 +1,29 @@
-import { Audit } from '@/types/seo';
+import { Audit, ExempleCode } from '@/types/seo';
 import {
     cleanList,
     cleanMultilineText,
     difficultyColors,
+    parseArrayString,
 } from '@/utils/seo-utils';
+import React from 'react';
 import SeoHeader from './header';
-import SeoList from './lists';
+import SeoList, { parseLinksMultiline } from './lists';
 import SeoSection from './section';
 import SeoSectionGroup from './section-group';
 
 export default function SeoItem({ audit = {} }: { audit?: Audit }) {
     const {
-        priority = 'Moyenne',
-        scorePriorite = 0,
-        category = 'Catégorie inconnue',
-        title = '',
-        score = null,
+        severite = 'Inconnue',
+        categorie = 'Catégorie inconnue',
+        titre = '',
+        scoreActuel = 0,
+        scoreObjectif = 0,
+        ecartScore = '',
         descriptionProbleme = '',
         causeRacine = '',
         ressourcesAffectees = [],
         solutionsAlternatives = '',
-        ressourcesDocumentation = [],
+        ressourcesDocumentation = '',
         difficulte = '',
         impactPerformance = '',
         impactUtilisateur = '',
@@ -30,64 +33,62 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
         prerequis = '',
         avertissements = '',
         dependances = '',
-        targetScore = 0,
-        ecartScore = 0,
         competencesRequises = '',
-        exemplesCode = '',
         procedureTest = [],
         impactBusiness = '',
         tempsEstime = '',
         fichiersAModifier = [],
-        quickFix = '',
-        outilsValidation = [],
-        potentialGain = { seo: '', performance: '' },
+        impactQuickFix = '',
+        outilsValidation = '',
+        gainScoreNumerique = '',
+        gainPerformance = '',
     } = audit;
 
-    // Score priorité
-    const scorePriorityText =
-        scorePriorite >= 100
-            ? 'Critique'
-            : scorePriorite >= 50
-              ? 'Haute'
-              : 'Faible';
-
-    const scorePriorityColor =
-        scorePriorite >= 100
-            ? 'bg-red-600'
-            : scorePriorite >= 50
-              ? 'bg-yellow-600'
-              : 'bg-gray-600';
-
     // Nettoyage
-    const cleanDocs = cleanList(ressourcesDocumentation);
+    const cleanDocs = parseLinksMultiline(
+        cleanMultilineText(ressourcesDocumentation),
+    );
     const cleanSolutions = cleanMultilineText(solutionsAlternatives);
     const cleanSkillsRequired = cleanMultilineText(competencesRequises);
-    const cleanOutilsValidation = cleanList(outilsValidation);
+    const cleanOutilsValidation = cleanMultilineText(outilsValidation);
     const cleanProcedureTest = cleanList(procedureTest);
+
+    const exemplesCode: ExempleCode[] = React.useMemo(() => {
+        if (!audit.exemplesCode) return [];
+        if (typeof audit.exemplesCode === 'string') {
+            try {
+                const parsed = JSON.parse(audit.exemplesCode);
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) {
+                console.error('JSON invalide pour exemplesCode:', e);
+            }
+            return [];
+        }
+        return audit.exemplesCode; // déjà array
+    }, [audit.exemplesCode]);
 
     return (
         <div className="mb-8 overflow-hidden rounded-lg border border-gray-700 bg-gray-800 shadow-sm">
             <SeoHeader
-                priority={priority}
-                scorePriorityText={scorePriorityText}
-                scorePriorityColor={scorePriorityColor}
-                category={category}
-                score={score}
+                severite={severite}
+                scorePriorityText={difficulte}
+                categorie={categorie}
+                scoreActuel={scoreActuel}
             />
             <div className="p-6">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <div className="space-y-6">
                         <div>
                             <h3 className="mb-2 text-lg font-semibold text-gray-900 dark:text-white">
-                                {title || 'Titre inconnu'}
+                                {titre || 'Titre inconnu'}
                             </h3>
                             <div className="mb-4 flex items-center space-x-4">
                                 <div className="flex-1">
                                     <div className="mb-1 flex justify-between text-sm text-gray-600 dark:text-gray-400">
-                                        <span>Actuel: {score}%</span>
-                                        <span>Objectif: {targetScore}%</span>
+                                        <span>Actuel: {scoreActuel}%</span>
+                                        <span>Objectif: {scoreObjectif}%</span>
                                     </div>
-                                    <div className="dark:bg-dark-600 h-2 w-full rounded-full bg-gray-200">
+                                    <div className="dark:bg-dark-600 h-2 w-full rounded-full bg-green-600">
                                         <div
                                             className="bg-danger h-2 rounded-full dark:bg-red-500"
                                             style={{
@@ -165,7 +166,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
-                            {prerequis}
+                            <SeoList items={parseArrayString(prerequis)} />
                         </SeoSection>
 
                         <SeoSection
@@ -224,7 +225,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                                         value: difficulte || 'N/A',
                                         className:
                                             difficultyColors[difficulte] ||
-                                            'text-gray-300',
+                                            'text-gray-900',
                                     },
                                 ]}
                             />
@@ -237,7 +238,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             TagClassName="mb-2 font-semibold text-gray-900 dark:text-white"
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
-                            {quickFix}
+                            {impactQuickFix}
                         </SeoSection>
 
                         <SeoSection
@@ -257,7 +258,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             TagClassName="text-warning mb-2 font-semibold dark:text-yellow-400"
                             pClassName="text-gray-700 dark:text-gray-300"
                         >
-                            {avertissements}
+                            <SeoList items={parseArrayString(avertissements)} />
                         </SeoSection>
 
                         <SeoSection
@@ -265,11 +266,9 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                             balise="h4"
                             divClassName="bg-warning/10 border-warning/20 rounded-lg border p-4 transition-colors duration-300 dark:border-blue-500/20 dark:bg-blue-500/10"
                             TagClassName="text-warning mb-2 font-semibold dark:text-blue-400"
-                            pClassName="text-gray-700 dark:text-gray-300"
                             displayCode={true}
-                        >
-                            {exemplesCode}
-                        </SeoSection>
+                            codeExamples={exemplesCode}
+                        ></SeoSection>
 
                         <SeoSection title="Solutions Alternatives">
                             <SeoList items={cleanSolutions} />
@@ -325,7 +324,9 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                                             Score SEO:
                                         </span>
                                         <span className="text-success font-semibold dark:text-green-400">
-                                            {potentialGain.seo}
+                                            {gainScoreNumerique
+                                                ? `+${gainScoreNumerique}%`
+                                                : 'N/A'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
@@ -333,7 +334,9 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                                             Performance:
                                         </span>
                                         <span className="text-success font-semibold dark:text-green-400">
-                                            {potentialGain.performance}
+                                            {!isNaN(Number(gainPerformance))
+                                                ? `+${gainPerformance}%`
+                                                : 'N/A'}
                                         </span>
                                     </div>
                                 </div>
