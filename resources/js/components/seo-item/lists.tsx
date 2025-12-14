@@ -29,6 +29,48 @@ export const parseLinksMultiline = (lines?: string[]): React.ReactNode[] => {
     return result;
 };
 
+export const parseSeoList = (value?: string | string[]): React.ReactNode[] => {
+    if (!value) return [];
+
+    // 1️⃣ Déjà un tableau
+    if (Array.isArray(value)) {
+        return value.map((v) => v.toString());
+    }
+
+    const trimmed = value.trim();
+
+    // 2️⃣ JSON string valide
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+        try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+                return parsed.map((v) => v.toString());
+            }
+        } catch {
+            /* continue */
+        }
+    }
+
+    // 3️⃣ Séparateur emoji 👌
+    if (trimmed.includes('👌')) {
+        return trimmed
+            .split('👌')
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }
+
+    // 4️⃣ Multiline classique
+    if (trimmed.includes('\n')) {
+        return trimmed
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }
+
+    // 5️⃣ Fallback : une seule ligne
+    return [trimmed];
+};
+
 export default function SeoList({ items }: { items: React.ReactNode[] }) {
     if (!items || items.length === 0)
         return <p className="text-gray-400">N/A</p>;

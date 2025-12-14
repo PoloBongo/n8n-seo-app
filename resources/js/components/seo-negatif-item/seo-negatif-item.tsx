@@ -1,4 +1,4 @@
-type Audit = {
+type NegatifAudit = {
     priority?: string;
     scorePriorite?: number;
     category?: string;
@@ -20,7 +20,6 @@ type Audit = {
     difficulte?: string;
     ecartScore?: number;
     targetScore?: number;
-    gapScore?: number;
     performanceImpact?: string;
     dependances?: string;
     userImpact?: string;
@@ -39,11 +38,11 @@ type Audit = {
     };
 };
 
-type SeoItemProps = {
-    audit?: Audit;
+type SeoNegatifItemProps = {
+    audit?: NegatifAudit;
 };
 
-export default function SeoItem({ audit = {} }: SeoItemProps) {
+export default function SeoNegatifItem({ audit = {} }: SeoNegatifItemProps) {
     const {
         priority = 'Moyenne',
         scorePriorite = 0,

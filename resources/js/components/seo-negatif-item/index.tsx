@@ -1,17 +1,21 @@
-import { Audit, ExempleCode } from '@/types/seo';
+import { ExempleCode, NegatifAudit } from '@/types/seo';
 import {
     cleanList,
     cleanMultilineText,
     difficultyColors,
     parseArrayString,
 } from '@/utils/seo-utils';
-import React from 'react';
+import React, { useState } from 'react';
+import SeoList, { parseLinksMultiline } from '../seo-item/lists';
+import SeoSection from '../seo-item/section';
+import SeoSectionGroup from '../seo-item/section-group';
 import SeoHeader from './header';
-import SeoList, { parseLinksMultiline } from './lists';
-import SeoSection from './section';
-import SeoSectionGroup from './section-group';
 
-export default function SeoItem({ audit = {} }: { audit?: Audit }) {
+export default function SeoNegatifItem({
+    audit = {},
+}: {
+    audit?: NegatifAudit;
+}) {
     const {
         severite = 'Inconnue',
         categorie = 'Catégorie inconnue',
@@ -43,6 +47,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
         gainScoreNumerique = '',
         gainPerformance = '',
     } = audit;
+    const [isOpen, setIsOpen] = useState<boolean>(true);
 
     // Nettoyage
     const cleanDocs = parseLinksMultiline(
@@ -64,7 +69,7 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
             }
             return [];
         }
-        return audit.exemplesCode; // déjà array
+        return audit.exemplesCode;
     }, [audit.exemplesCode]);
 
     return (
@@ -74,8 +79,16 @@ export default function SeoItem({ audit = {} }: { audit?: Audit }) {
                 scorePriorityText={difficulte}
                 categorie={categorie}
                 scoreActuel={scoreActuel}
+                isOpen={isOpen}
+                onToggle={() => setIsOpen(!isOpen)}
             />
-            <div className="p-6">
+            <div
+                className={`overflow-hidden p-6 transition-[max-height,opacity,padding] duration-300 ${
+                    isOpen
+                        ? 'max-h-[2000px] py-6 opacity-100'
+                        : 'max-h-0 py-0 opacity-0'
+                }`}
+            >
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <div className="space-y-6">
                         <div>

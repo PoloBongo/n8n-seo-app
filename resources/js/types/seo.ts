@@ -4,7 +4,7 @@ export type ExempleCode = {
     apres: string;
 };
 
-export type Audit = {
+export type NegatifAudit = {
     scorePriorite?: number;
     scoreActuel?: string | number;
     scoreObjectif?: string | number;
@@ -24,7 +24,6 @@ export type Audit = {
     causeRacine?: string;
     difficulte?: string;
     ecartScore?: number;
-    gapScore?: number;
     dependances?: string;
     impactQuickFix?: string;
     impactBusiness?: string;
@@ -39,4 +38,15 @@ export type Audit = {
     impactUtilisateur?: string;
     impactSEO?: string;
     severite?: string;
+};
+
+export type PositifAudit = {
+    scoreActuel?: number;
+    categorie?: string;
+    titre?: string;
+    message?: string;
+    strengths?: string;
+    whyItIsPerfect?: string;
+    bestPracticesRespected?: string;
+    adviceForMaintainingScore?: string;
 };

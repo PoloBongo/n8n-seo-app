@@ -1,19 +1,27 @@
 import { difficultyBackgroundColors, priorityColors } from '@/utils/seo-utils';
-import SeoDetail from './details';
+import SeoDetail from '../seo-item/details';
 
 export default function SeoHeader({
     severite,
     scorePriorityText,
     categorie,
     scoreActuel,
+    isOpen,
+    onToggle,
 }: {
     severite: string;
     scorePriorityText: string;
     categorie: string;
     scoreActuel: string | number;
+    isOpen: boolean;
+    onToggle: () => void;
 }) {
     return (
-        <div className="border-b border-gray-700 bg-gray-700 px-6 py-4 transition-colors duration-300">
+        <div
+            className="cursor-pointer border-b border-gray-700 bg-gray-700 px-6 py-4 transition-colors duration-300 select-none"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+        >
             <div className="flex items-start justify-between">
                 <div className="flex items-center space-x-4">
                     <SeoDetail
@@ -36,9 +44,11 @@ export default function SeoHeader({
                             Score: {scoreActuel}%
                         </span>
                     )}
-                    <button className="text-primary transition-colors hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
-                        <i className="fas fa-chevron-down"></i>
-                    </button>
+                    <i
+                        className={`fas fa-chevron-down text-primary transition-transform duration-300 dark:text-blue-400 ${
+                            isOpen ? 'rotate-180' : ''
+                        }`}
+                    ></i>
                 </div>
             </div>
         </div>

@@ -76,3 +76,16 @@ export const parseArrayString = (input: string): string[] => {
         return [];
     }
 };
+
+export const scoreToNumber = (
+    score: string | number | undefined,
+): number | null => {
+    if (typeof score === 'number') return score;
+
+    if (typeof score === 'string') {
+        const parsed = Number(score.split('/')[0]);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    return null;
+};

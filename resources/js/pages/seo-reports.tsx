@@ -2,18 +2,27 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
 
-import SeoItem from '@/components/seo-item/index';
+import SeoNegatifItem from '@/components/seo-negatif-item/index';
+import SeoPositifItem from '@/components/seo-positif-item/index';
 import useSeoReports from '@/hooks/use-seo-reports';
 import { seoreport } from '@/routes';
-import { Audit } from '@/types/seo';
+import { NegatifAudit, PositifAudit } from '@/types/seo';
+import { scoreToNumber } from '@/utils/seo-utils';
 import { useState } from 'react';
 
 import axios from 'axios';
 
-type SeoReport = {
+type SeoNegatifReport = {
     url: string;
-    audits: Audit[];
+    audits: NegatifAudit[];
 };
+
+type SeoPositifReport = {
+    url: string;
+    audits: PositifAudit[];
+};
+
+type SeoReport = SeoNegatifReport | SeoPositifReport;
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -34,9 +43,14 @@ export default function SeoReportsPage({
     const { reports, loadingList, errorList, refreshList, fetchReport } =
         useSeoReports({ clientId, token });
 
-    const [selectedReport, setSelectedReport] = useState<SeoReport | null>(
-        null,
-    );
+    const [selectedReport, setSelectedReport] = useState<{
+        type: 'negatif' | 'positif';
+        url: string;
+        audits: NegatifAudit[] | PositifAudit[];
+    } | null>(null);
+    const [reportId, setReportId] = useState<number>(-1);
+    const [typeReportOpen, setTypeReportOpen] =
+        useState<string>('negatif-report');
     const [loadingReport, setLoadingReport] = useState(false);
     const [reportError, setReportError] = useState<string | null>(null);
 
@@ -53,72 +67,115 @@ export default function SeoReportsPage({
             .filter(Boolean);
     };
 
-    async function openReport(reportId: number) {
+    async function openReport(reportId: number, isNegatifReport: boolean) {
         setSelectedReport(null);
         setReportError(null);
         setLoadingReport(true);
 
         try {
             const data = await fetchReport(reportId);
-            const mappedAudits = (data.audits || []).map((audit: Audit) => {
-                const scoreActuelNum =
-                    typeof audit.scoreActuel === 'string'
-                        ? Number(audit.scoreActuel.split('/')[0])
-                        : (audit.scoreActuel ?? 0);
 
-                const scoreObjectifNum =
-                    typeof audit.scoreObjectif === 'string'
-                        ? Number(audit.scoreObjectif.split('/')[0])
-                        : (audit.scoreObjectif ?? 0);
+            if (isNegatifReport) {
+                const mappedAudits: NegatifAudit[] = (data.audits || []).map(
+                    (audit: NegatifAudit) => {
+                        const scoreActuelNum =
+                            typeof audit.scoreActuel === 'string'
+                                ? Number(audit.scoreActuel.split('/')[0])
+                                : (audit.scoreActuel ?? 0);
 
-                return {
-                    severite: audit.severite || 'Inconnue',
-                    scorePriorite: audit.scorePriorite || scoreActuelNum,
-                    categorie: audit.categorie || 'Catégorie inconnue',
-                    titre: audit.titre || 'Untitled audit',
-                    scoreActuel: scoreActuelNum,
-                    scoreObjectif: scoreObjectifNum,
-                    descriptionProbleme: audit.descriptionProbleme || '',
-                    ecartScore: audit.ecartScore || 0,
-                    causeRacine: audit.causeRacine || '',
-                    impactUtilisateur: audit.impactUtilisateur || '',
-                    impactPerformance: audit.impactPerformance || '',
-                    exemplesCode: audit.exemplesCode || '',
-                    competencesRequises: audit.competencesRequises || 'N/A',
-                    prerequis: audit.prerequis || '',
-                    configServeur: audit.configServeur || '',
-                    impactBusiness: audit.impactBusiness || '',
-                    problemesLies: audit.problemesLies || '',
-                    solutionsAlternatives: audit.solutionsAlternatives || '',
-                    procedureTest: splitToArray(audit.procedureTest),
-                    ressourcesDocumentation:
-                        audit.ressourcesDocumentation || '',
-                    targetScore: audit.scorePriorite || 100,
-                    gapScore: audit.gapScore || 0,
-                    dependances: audit.dependances || '',
-                    impactSEO: audit.impactSEO || '',
-                    impactQuickFix: audit.impactQuickFix || '',
-                    etapesCorrection: splitToArray(audit.etapesCorrection),
-                    avertissements: audit.avertissements || '',
-                    tempsEstime: audit.tempsEstime || '',
-                    difficulte: audit.difficulte || 'N/A',
-                    fichiersAModifier: splitToArray(audit.fichiersAModifier),
-                    ressourcesAffectees: splitToArray(
-                        audit.ressourcesAffectees,
-                    ),
-                    outilsValidation: audit.outilsValidation || '',
-                    gainScoreNumerique: audit.gainScoreNumerique,
-                    gainPerformance: audit.gainPerformance,
-                };
-            });
-            const auditsToDisplay = mappedAudits.filter(
-                (audit: Audit) => Number(audit.scoreActuel) < 100,
-            );
+                        const scoreObjectifNum =
+                            typeof audit.scoreObjectif === 'string'
+                                ? Number(audit.scoreObjectif.split('/')[0])
+                                : (audit.scoreObjectif ?? 0);
 
-            setSelectedReport({ url: data.url, audits: auditsToDisplay });
+                        return {
+                            ...audit,
+                            scoreActuel: scoreActuelNum,
+                            scoreObjectif: scoreObjectifNum,
+                            scorePriorite:
+                                audit.scorePriorite ?? scoreActuelNum,
+                            categorie: audit.categorie ?? 'Catégorie inconnue',
+                            titre: audit.titre ?? 'Untitled audit',
+                            severite: audit.severite ?? 'Inconnue',
+                            descriptionProbleme:
+                                audit.descriptionProbleme ?? '',
+                            causeRacine: audit.causeRacine ?? '',
+                            impactUtilisateur: audit.impactUtilisateur ?? '',
+                            impactPerformance: audit.impactPerformance ?? '',
+                            impactBusiness: audit.impactBusiness ?? '',
+                            impactSEO: audit.impactSEO ?? '',
+                            impactQuickFix: audit.impactQuickFix ?? '',
+                            competencesRequises:
+                                audit.competencesRequises ?? 'N/A',
+                            prerequis: audit.prerequis ?? '',
+                            configServeur: audit.configServeur ?? '',
+                            problemesLies: audit.problemesLies ?? '',
+                            solutionsAlternatives:
+                                audit.solutionsAlternatives ?? '',
+                            procedureTest: splitToArray(audit.procedureTest),
+                            ressourcesDocumentation:
+                                audit.ressourcesDocumentation ?? '',
+                            dependances: audit.dependances ?? '',
+                            etapesCorrection: splitToArray(
+                                audit.etapesCorrection,
+                            ),
+                            avertissements: audit.avertissements ?? '',
+                            tempsEstime: audit.tempsEstime ?? '',
+                            difficulte: audit.difficulte ?? 'N/A',
+                            fichiersAModifier: splitToArray(
+                                audit.fichiersAModifier,
+                            ),
+                            ressourcesAffectees: splitToArray(
+                                audit.ressourcesAffectees,
+                            ),
+                            outilsValidation: audit.outilsValidation ?? '',
+                            gainScoreNumerique: audit.gainScoreNumerique,
+                            gainPerformance: audit.gainPerformance,
+                        };
+                    },
+                );
+
+                const filteredAudits = mappedAudits.filter((audit) => {
+                    const score = scoreToNumber(audit.scoreActuel);
+                    return score !== null && score < 100;
+                });
+
+                setSelectedReport({
+                    type: 'negatif',
+                    url: data.url,
+                    audits: filteredAudits,
+                });
+            } else {
+                const mappedAudits: PositifAudit[] = (data.audits || []).map(
+                    (audit: PositifAudit) => ({
+                        scoreActuel: audit.scoreActuel,
+                        categorie: audit.categorie,
+                        titre: audit.titre,
+                        message: audit.message,
+                        strengths: audit.strengths ?? '',
+                        whyItIsPerfect: audit.whyItIsPerfect ?? '',
+                        bestPracticesRespected:
+                            audit.bestPracticesRespected ?? '',
+                        adviceForMaintainingScore:
+                            audit.adviceForMaintainingScore ?? '',
+                    }),
+                );
+
+                const filteredAudits = mappedAudits.filter((audit) => {
+                    const score = scoreToNumber(audit.scoreActuel);
+                    return score !== null && score >= 100;
+                });
+
+                setSelectedReport({
+                    type: 'positif',
+                    url: data.url,
+                    audits: filteredAudits,
+                });
+            }
+
+            setReportId(reportId);
         } catch (err: unknown) {
-            if (err instanceof Error) setReportError(err.message);
-            else setReportError(String(err));
+            setReportError(err instanceof Error ? err.message : String(err));
         } finally {
             setLoadingReport(false);
         }
@@ -225,7 +282,7 @@ export default function SeoReportsPage({
                                     </div>
 
                                     <button
-                                        onClick={() => openReport(r.id)}
+                                        onClick={() => openReport(r.id, true)}
                                         className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500"
                                     >
                                         Voir
@@ -245,22 +302,54 @@ export default function SeoReportsPage({
 
                     {selectedReport && (
                         <div>
-                            <h2 className="mb-4 text-xl font-bold">
-                                Rapport — {selectedReport.url}
-                            </h2>
+                            <div className="flex">
+                                <h2 className="mb-4 text-xl font-bold">
+                                    Rapport — {selectedReport.url}
+                                </h2>
+
+                                {selectedReport &&
+                                selectedReport?.type === 'negatif' ? (
+                                    <button
+                                        onClick={() =>
+                                            openReport(reportId, false)
+                                        }
+                                        className="mb-4 ml-4 rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500"
+                                    >
+                                        <i className="fas fa-eye mr-2"></i>
+                                        Voir les points conformes
+                                    </button>
+                                ) : (
+                                    <button
+                                        onClick={() =>
+                                            openReport(reportId, true)
+                                        }
+                                        className="mb-4 ml-4 rounded bg-green-600 px-3 py-1 text-white hover:bg-green-500"
+                                    >
+                                        <i className="fas fa-eye mr-2"></i>
+                                        Voir les points à corriger
+                                    </button>
+                                )}
+                            </div>
 
                             {selectedReport.audits?.length === 0 && (
                                 <p>Aucun problème trouvé.</p>
                             )}
 
-                            {selectedReport.audits?.map((audit, i) => (
-                                <div
-                                    className="space-y-6"
-                                    id="seoItemsContainer"
-                                >
-                                    <SeoItem key={i} audit={audit} />
-                                </div>
-                            ))}
+                            {selectedReport?.type === 'negatif' &&
+                                selectedReport.audits.map((audit, i) => (
+                                    <SeoNegatifItem
+                                        key={i}
+                                        audit={audit as NegatifAudit}
+                                    />
+                                ))}
+
+                            {selectedReport?.type === 'positif' &&
+                                selectedReport.audits.map((audit, i) => (
+                                    <SeoPositifItem
+                                        key={i}
+                                        audit={audit as PositifAudit}
+                                    />
+                                ))}
                         </div>
                     )}
                 </div>
