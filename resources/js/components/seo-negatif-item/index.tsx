@@ -5,17 +5,20 @@ import {
     difficultyColors,
     parseArrayString,
 } from '@/utils/seo-utils';
+import axios from 'axios';
 import React, { useState } from 'react';
 import SeoList, { parseLinksMultiline } from '../seo-item/lists';
 import SeoSection from '../seo-item/section';
 import SeoSectionGroup from '../seo-item/section-group';
 import SeoHeader from './header';
+import SeoChatAnswer from './seo-chat-answer';
 
-export default function SeoNegatifItem({
-    audit = {},
-}: {
-    audit?: NegatifAudit;
-}) {
+type Props = {
+    audit: NegatifAudit;
+    seoJobId: number;
+};
+
+export default function SeoNegatifItem({ audit, seoJobId }: Props) {
     const {
         severite = 'Inconnue',
         categorie = 'Catégorie inconnue',
@@ -48,6 +51,10 @@ export default function SeoNegatifItem({
         gainPerformance = '',
     } = audit;
     const [isOpen, setIsOpen] = useState<boolean>(true);
+    const [question, setQuestion] = useState<string>('');
+    const [messages, setMessages] = useState<any[]>([]);
+    const [loading, setLoadingAnswer] = useState(false);
+    const [error, setErrorAnswer] = useState<string | null>(null);
 
     // Nettoyage
     const cleanDocs = parseLinksMultiline(
@@ -57,6 +64,56 @@ export default function SeoNegatifItem({
     const cleanSkillsRequired = cleanMultilineText(competencesRequises);
     const cleanOutilsValidation = cleanMultilineText(outilsValidation);
     const cleanProcedureTest = cleanList(procedureTest);
+
+    const handleAskIA = async () => {
+        if (!question.trim()) return;
+
+        setLoadingAnswer(true);
+        setErrorAnswer(null);
+
+        try {
+            const csrfToken = document
+                .querySelector('meta[name="csrf-token"]')
+                ?.getAttribute('content');
+
+            const response = await axios.post(
+                '/api/seo-chat',
+                {
+                    seo_job_id: seoJobId,
+                    item: {
+                        ...audit,
+                        id: audit.titre ?? crypto.randomUUID(),
+                    },
+                    question: question.trim(),
+                },
+                {
+                    headers: { 'X-CSRF-TOKEN': csrfToken || '' },
+                    withCredentials: true,
+                },
+            );
+
+            const messagesData = response.data.messages.map((msg: any) => {
+                if (msg.role !== 'assistant') return msg;
+
+                let content = '';
+                if (typeof msg.content === 'string') content = msg.content;
+                else if (msg.content?.response) content = msg.content.response;
+                else content = JSON.stringify(msg.content);
+
+                return {
+                    ...msg,
+                    parsedContent: JSON.parse(content),
+                };
+            });
+
+            setMessages(messagesData);
+            setQuestion('');
+        } catch (err: unknown) {
+            setErrorAnswer(err instanceof Error ? err.message : String(err));
+        } finally {
+            setLoadingAnswer(false);
+        }
+    };
 
     const exemplesCode: ExempleCode[] = React.useMemo(() => {
         if (!audit.exemplesCode) return [];
@@ -73,7 +130,7 @@ export default function SeoNegatifItem({
     }, [audit.exemplesCode]);
 
     return (
-        <div className="mb-8 overflow-hidden rounded-lg border border-gray-700 bg-gray-800 shadow-sm">
+        <div className="mb-8 overflow-x-hidden overflow-y-auto rounded-lg border border-gray-700 bg-gray-800 shadow-sm">
             <SeoHeader
                 severite={severite}
                 scorePriorityText={difficulte}
@@ -83,7 +140,7 @@ export default function SeoNegatifItem({
                 onToggle={() => setIsOpen(!isOpen)}
             />
             <div
-                className={`overflow-hidden p-6 transition-[max-height,opacity,padding] duration-300 ${
+                className={`overflow-x-hidden overflow-y-auto p-6 transition-[max-height,opacity,padding] duration-300 ${
                     isOpen
                         ? 'max-h-[2000px] py-6 opacity-100'
                         : 'max-h-0 py-0 opacity-0'
@@ -115,6 +172,48 @@ export default function SeoNegatifItem({
                                 </div>
                             </div>
                         </div>
+
+                        {/* Champ question IA */}
+                        <SeoSection title="Demander à l’IA">
+                            <div className="flex flex-col gap-2">
+                                <textarea
+                                    value={question}
+                                    onChange={(e) =>
+                                        setQuestion(e.target.value)
+                                    }
+                                    placeholder="Posez votre question à l'IA sur ce problème SEO..."
+                                    className="w-full rounded bg-gray-700 p-2 text-white"
+                                    rows={3}
+                                />
+                                <button
+                                    onClick={handleAskIA}
+                                    disabled={loading}
+                                    className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 disabled:opacity-50"
+                                >
+                                    {loading
+                                        ? 'Chargement…'
+                                        : 'Poser la question'}
+                                </button>
+                                {error && (
+                                    <p className="text-red-400">{error}</p>
+                                )}
+                                <div className="mt-4 space-y-4">
+                                    {messages.map((msg, idx) => (
+                                        <div key={idx}>
+                                            {msg.role === 'user' ? (
+                                                <div className="text-right text-sm text-blue-400">
+                                                    {msg.content}
+                                                </div>
+                                            ) : msg.role === 'assistant' ? (
+                                                <SeoChatAnswer
+                                                    answer={msg.parsedContent}
+                                                />
+                                            ) : null}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </SeoSection>
 
                         <div className="grid grid-cols-2 gap-4">
                             <SeoSection

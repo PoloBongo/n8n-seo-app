@@ -340,6 +340,7 @@ export default function SeoReportsPage({
                                     <SeoNegatifItem
                                         key={i}
                                         audit={audit as NegatifAudit}
+                                        seoJobId={reportId}
                                     />
                                 ))}
 

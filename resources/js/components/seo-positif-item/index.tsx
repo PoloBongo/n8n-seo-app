@@ -25,7 +25,7 @@ export default function SeoPositifItem({
     const cleanStrengths = parseSeoList(strengths);
 
     return (
-        <div className="mb-8 overflow-hidden rounded-lg border border-gray-700 bg-gray-800 shadow-sm">
+        <div className="mb-8 overflow-x-hidden overflow-y-auto rounded-lg border border-gray-700 bg-gray-800 shadow-sm">
             <SeoHeader
                 categorie={categorie}
                 scoreActuel="100"
@@ -33,7 +33,7 @@ export default function SeoPositifItem({
                 onToggle={() => setIsOpen(!isOpen)}
             />
             <div
-                className={`overflow-hidden p-6 transition-[max-height,opacity,padding] duration-300 ${
+                className={`overflow-x-hidden overflow-y-auto p-6 transition-[max-height,opacity,padding] duration-300 ${
                     isOpen
                         ? 'max-h-[2000px] py-6 opacity-100'
                         : 'max-h-0 py-0 opacity-0'

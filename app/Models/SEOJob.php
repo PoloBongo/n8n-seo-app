@@ -19,4 +19,9 @@ class SeoJob extends Model
     public function report() {
         return $this->hasOne(SeoReport::class);
     }
+
+    public function chatThreads()
+    {
+        return $this->hasMany(SeoChatThread::class);
+    }
 }
