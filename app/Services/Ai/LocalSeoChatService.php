@@ -7,13 +7,15 @@ use Illuminate\Support\Facades\Log;
 
 class LocalSeoChatService
 {
-    protected string $ollamaUrl;
+    protected string $endpoint;
+    protected string $token;
     protected string $model;
 
     public function __construct()
     {
-        $this->ollamaUrl = config('ai.ollama_url', 'http://127.0.0.1:11434');
-        $this->model = config('ai.model', 'llama3.1:8b');
+        $this->endpoint = rtrim(config('ai.ovh_endpoint', ''), '/');
+        $this->token    = config('ai.ovh_token', '');
+        $this->model    = config('ai.ovh_model', 'Mistral-7B-Instruct-v0.3');
     }
 
     /**
@@ -29,24 +31,24 @@ class LocalSeoChatService
 
         try {
             $response = Http::timeout(90)
-                ->withHeaders(['Content-Type' => 'application/json'])
-                ->post("{$this->ollamaUrl}/api/generate", [
-                    'model' => $this->model,
-                    'prompt' => $prompt,
-                    'stream' => false,
-                    'options' => [
-                        'temperature' => 0.7, // Créativité modérée
-                        'top_p' => 0.9,
-                        'num_predict' => 1000, // Réponses plus longues
-                    ]
+                ->withoutVerifying()
+                ->withToken($this->token)
+                ->post("{$this->endpoint}/api/openai_compat/v1/chat/completions", [
+                    'model'       => $this->model,
+                    'messages'    => [
+                        ['role' => 'user', 'content' => $prompt],
+                    ],
+                    'temperature' => 0.7,
+                    'max_tokens'  => 1000,
                 ]);
 
             $data = $response->json();
 
-            return $data['response'] ?? $data;
+            return $data['choices'][0]['message']['content']
+                ?? 'Erreur : réponse inattendue de l\'IA.';
 
         } catch (\Throwable $e) {
-            Log::error('Erreur LocalSeoChatService', [
+            Log::error('Erreur SeoChatService OVH', [
                 'message' => $e->getMessage(),
                 'item_id' => $item['id'] ?? null,
             ]);

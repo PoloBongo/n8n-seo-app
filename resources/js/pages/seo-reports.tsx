@@ -40,8 +40,8 @@ export default function SeoReportsPage({
     clientId,
     token,
 }: UseSeoReportsOptions) {
-    const { reports, loadingList, errorList, refreshList, fetchReport } =
-        useSeoReports({ clientId, token });
+    const { reports, loadingList, errorList, meta, goToPage, refreshList, fetchReport } =
+        useSeoReports({ clientId, token, perPage: 6 });
 
     const [selectedReport, setSelectedReport] = useState<{
         type: 'negatif' | 'positif';
@@ -57,6 +57,9 @@ export default function SeoReportsPage({
     const [inputUrl, setInputUrl] = useState('');
     const [creating, setCreating] = useState(false);
     const [createError, setCreateError] = useState<string | null>(null);
+
+    const [auditPage, setAuditPage] = useState(1);
+    const AUDITS_PER_PAGE = 10;
 
     const splitToArray = (value?: string | string[]): string[] => {
         if (!value) return [];
@@ -140,6 +143,7 @@ export default function SeoReportsPage({
                     return score !== null && score < 100;
                 });
 
+                setAuditPage(1);
                 setSelectedReport({
                     type: 'negatif',
                     url: data.url,
@@ -166,6 +170,7 @@ export default function SeoReportsPage({
                     return score !== null && score >= 100;
                 });
 
+                setAuditPage(1);
                 setSelectedReport({
                     type: 'positif',
                     url: data.url,
@@ -272,9 +277,7 @@ export default function SeoReportsPage({
                                 <div className="flex justify-between">
                                     <div>
                                         <div className="text-sm text-gray-400">
-                                            {new Date(
-                                                r.created_at,
-                                            ).toLocaleString()}
+                                            {new Date(r.created_at).toLocaleString()}
                                         </div>
                                         <div className="text-lg font-semibold">
                                             {r.url}
@@ -292,6 +295,40 @@ export default function SeoReportsPage({
                         ),
                     )}
                 </div>
+
+                {meta.lastPage > 1 && (
+                    <div className="mt-4 flex items-center justify-center gap-2">
+                        <button
+                            disabled={meta.currentPage === 1}
+                            onClick={() => goToPage(meta.currentPage - 1)}
+                            className="rounded bg-gray-700 px-3 py-1 text-white disabled:opacity-40 hover:bg-gray-600"
+                        >
+                            ← Précédent
+                        </button>
+
+                        {Array.from({ length: meta.lastPage }, (_, i) => i + 1).map((p) => (
+                            <button
+                                key={p}
+                                onClick={() => goToPage(p)}
+                                className={`rounded px-3 py-1 text-white ${
+                                    p === meta.currentPage
+                                        ? 'bg-blue-600'
+                                        : 'bg-gray-700 hover:bg-gray-600'
+                                }`}
+                            >
+                                {p}
+                            </button>
+                        ))}
+
+                        <button
+                            disabled={meta.currentPage === meta.lastPage}
+                            onClick={() => goToPage(meta.currentPage + 1)}
+                            className="rounded bg-gray-700 px-3 py-1 text-white disabled:opacity-40 hover:bg-gray-600"
+                        >
+                            Suivant →
+                        </button>
+                    </div>
+                )}
 
                 {/* SECTION : RAPPORT OUVERT */}
                 <div className="mt-8">
@@ -335,22 +372,69 @@ export default function SeoReportsPage({
                                 <p>Aucun problème trouvé.</p>
                             )}
 
-                            {selectedReport?.type === 'negatif' &&
-                                selectedReport.audits.map((audit, i) => (
-                                    <SeoNegatifItem
-                                        key={i}
-                                        audit={audit as NegatifAudit}
-                                        seoJobId={reportId}
-                                    />
-                                ))}
+                            {selectedReport.audits.length > 0 && (() => {
+                                const totalAudits = selectedReport.audits.length;
+                                const lastAuditPage = Math.ceil(totalAudits / AUDITS_PER_PAGE);
+                                const start = (auditPage - 1) * AUDITS_PER_PAGE;
+                                const pageAudits = selectedReport.audits.slice(start, start + AUDITS_PER_PAGE);
 
-                            {selectedReport?.type === 'positif' &&
-                                selectedReport.audits.map((audit, i) => (
-                                    <SeoPositifItem
-                                        key={i}
-                                        audit={audit as PositifAudit}
-                                    />
-                                ))}
+                                return (
+                                    <>
+                                        <p className="mb-4 text-sm text-gray-400">
+                                            {totalAudits} items — page {auditPage}/{lastAuditPage}
+                                        </p>
+
+                                        {selectedReport.type === 'negatif' &&
+                                            pageAudits.map((audit, i) => (
+                                                <SeoNegatifItem
+                                                    key={start + i}
+                                                    audit={audit as NegatifAudit}
+                                                    seoJobId={reportId}
+                                                />
+                                            ))}
+
+                                        {selectedReport.type === 'positif' &&
+                                            pageAudits.map((audit, i) => (
+                                                <SeoPositifItem
+                                                    key={start + i}
+                                                    audit={audit as PositifAudit}
+                                                />
+                                            ))}
+
+                                        {lastAuditPage > 1 && (
+                                            <div className="mt-6 flex items-center justify-center gap-2">
+                                                <button
+                                                    disabled={auditPage === 1}
+                                                    onClick={() => { setAuditPage(p => p - 1); window.scrollTo(0, 0); }}
+                                                    className="rounded bg-gray-700 px-3 py-1 text-white disabled:opacity-40 hover:bg-gray-600"
+                                                >
+                                                    ← Précédent
+                                                </button>
+
+                                                {Array.from({ length: lastAuditPage }, (_, i) => i + 1).map((p) => (
+                                                    <button
+                                                        key={p}
+                                                        onClick={() => { setAuditPage(p); window.scrollTo(0, 0); }}
+                                                        className={`rounded px-3 py-1 text-white ${
+                                                            p === auditPage ? 'bg-blue-600' : 'bg-gray-700 hover:bg-gray-600'
+                                                        }`}
+                                                    >
+                                                        {p}
+                                                    </button>
+                                                ))}
+
+                                                <button
+                                                    disabled={auditPage === lastAuditPage}
+                                                    onClick={() => { setAuditPage(p => p + 1); window.scrollTo(0, 0); }}
+                                                    className="rounded bg-gray-700 px-3 py-1 text-white disabled:opacity-40 hover:bg-gray-600"
+                                                >
+                                                    Suivant →
+                                                </button>
+                                            </div>
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
                     )}
                 </div>

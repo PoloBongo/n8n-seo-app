@@ -18,7 +18,7 @@ export default function SeoHeader({
 }) {
     return (
         <div
-            className="cursor-pointer border-b border-gray-700 bg-gray-700 px-6 py-4 transition-colors duration-300 select-none"
+            className="cursor-pointer bg-gray-700 px-6 py-4 transition-colors duration-300 select-none"
             onClick={onToggle}
             aria-expanded={isOpen}
         >

@@ -4,40 +4,25 @@ namespace App\Http\Controllers\Api;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 use App\Http\Controllers\Controller;
 use App\Models\SeoJob;
 
-use Aws\S3\S3Client;
-use Aws\Exception\AwsException;
-
 class SeoReportController extends Controller
 {
-    protected S3Client $s3;
-
-    public function __construct()
-    {
-        $this->s3 = new S3Client([
-            'region' => env('AWS_DEFAULT_REGION', 'eu-west-3'),
-            'version' => 'latest',
-            'credentials' => [
-                'key' => env('AWS_ACCESS_KEY_ID'),
-                'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            ],
-        ]);
-    }
-
-    // 📌 Liste des rapports
+    // Liste des rapports
     public function index(Request $request)
     {
-        $userId = $request->query('user_id');
+        $userId  = $request->query('user_id');
+        $perPage = (int) $request->query('per_page', 6);
 
         return SeoJob::where('user_id', $userId)
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate($perPage);
     }
 
-    // 📌 Détails d’un rapport
+    // Détails d'un rapport
     public function show($id)
     {
         $job = SeoJob::find($id);
@@ -48,34 +33,28 @@ class SeoReportController extends Controller
 
         $audits = [];
 
-        if (filter_var($job->url, FILTER_VALIDATE_URL)) {
-            // Parse S3 URL
-            $parsedUrl = parse_url($job->url);
-            $bucket = explode('.', $parsedUrl['host'])[0];
-            $key = ltrim($parsedUrl['path'], '/');
+        try {
+            $path = 'seo-reports/' . $job->file_name;
 
-            try {
-                $result = $this->s3->getObject([
-                    'Bucket' => $bucket,
-                    'Key'    => $key,
-                ]);
-
-                $json = (string) $result['Body'];
-                $data = json_decode($json, true);
-
-                $audits = $data['audits'] ?? $data; // Si structure différente
-
-            } catch (\Exception $e) {
-                return response()->json([
-                    'url' => $job->url,
-                    'audits' => [],
-                    'error' => 'Impossible de récupérer les audits S3: ' . $e->getMessage(),
-                ], 500);
+            if (!Storage::disk('local')->exists($path)) {
+                return response()->json(['url' => $job->url, 'audits' => []], 200);
             }
+
+            $json = Storage::disk('local')->get($path);
+            $data = json_decode($json, true);
+
+            $audits = $data['audits'] ?? $data;
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'url'    => $job->url,
+                'audits' => [],
+                'error'  => $e->getMessage(),
+            ], 500);
         }
 
         return response()->json([
-            'url' => $job->url,
+            'url'    => $job->url,
             'audits' => $audits,
         ]);
     }
@@ -90,36 +69,26 @@ class SeoReportController extends Controller
             return response()->json(null);
         }
 
-        // Récupérer le JSON depuis S3
         $items = [];
+
         try {
-            $parsedUrl = parse_url($report->url);
-            $bucket = explode('.', $parsedUrl['host'])[0];
-            $key = ltrim($parsedUrl['path'], '/');
+            $path = 'seo-reports/' . $report->file_name;
 
-            $result = $this->s3->getObject([
-                'Bucket' => $bucket,
-                'Key'    => $key,
-            ]);
-
-            $json = (string) $result['Body'];
-            $items = json_decode($json, true);
+            if (Storage::disk('local')->exists($path)) {
+                $json  = Storage::disk('local')->get($path);
+                $items = json_decode($json, true) ?? [];
+            }
 
         } catch (\Exception $e) {
-            return response()->json([
-                'report' => $report,
-                'items'  => [],
-                'error'  => 'Impossible de récupérer le rapport S3: ' . $e->getMessage(),
-            ], 500);
+            // Fichier illisible, on renvoie des stats vides
         }
 
-        // Stats
         $stats = [
-            'globalScore'       => 0,
-            'issuesToFix'       => 0,
-            'critical'          => 0,
-            'potentialGain'     => 0,
-            'potentialPercent'  => 0,
+            'globalScore'      => 0,
+            'issuesToFix'      => 0,
+            'critical'         => 0,
+            'potentialGain'    => 0,
+            'potentialPercent' => 0,
         ];
 
         $totalCurrentPoints = 0;
@@ -148,12 +117,11 @@ class SeoReportController extends Controller
             }
         }
 
-        // Statistiques finales
-        $stats['issuesToFix']   = $issuesToFix;
-        $stats['globalScore']   = $totalMaxPoints > 0
+        $stats['issuesToFix']      = $issuesToFix;
+        $stats['globalScore']      = $totalMaxPoints > 0
             ? round(($totalCurrentPoints / $totalMaxPoints) * 100, 2)
             : 0;
-        $stats['potentialGain'] = $totalMaxPoints - $totalCurrentPoints;
+        $stats['potentialGain']    = $totalMaxPoints - $totalCurrentPoints;
         $stats['potentialPercent'] = $totalMaxPoints > 0
             ? round(($stats['potentialGain'] / $totalMaxPoints) * 100, 2)
             : 0;

@@ -46,10 +46,9 @@ export default function Dashboard() {
             .get<Report>('/seo/last-report')
             .then(async (response) => {
                 const report = response.data;
-
-                const lastReport = report;
-                setLastReport(lastReport);
-                setMetrics(lastReport.stats);
+                if (!report) return;
+                setLastReport(report);
+                setMetrics(report.stats ?? { globalScore: null, issuesToFix: null, critical: null, potentialPercent: null });
             })
             .catch((err) =>
                 console.error('Erreur récupération rapport SEO :', err),
@@ -67,12 +66,12 @@ export default function Dashboard() {
                             <i className="fas fa-chart-line text-2xl text-primary dark:text-blue-400"></i>
                             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
                                 Dernier Rapport SEO Détaillé :{' '}
-                                {lastReport?.report.file_name ?? 'N/A'}
+                                {lastReport?.report?.file_name ?? 'N/A'}
                             </h1>
                         </div>
                         <div className="flex items-center space-x-4">
                             <a
-                                href={lastReport?.report.url ?? '#'}
+                                href={lastReport?.report?.url ?? '#'}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="rounded-lg bg-primary px-4 py-2 text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-700"

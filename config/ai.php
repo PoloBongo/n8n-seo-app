@@ -1,6 +1,7 @@
 <?php
 
 return [
-    'ollama_url' => env('OLLAMA_URL', 'http://localhost:11434'),
-    'model' => env('OLLAMA_MODEL', 'llama3.1:8b'),
+    'ovh_endpoint' => env('OVH_AI_ENDPOINT', ''),
+    'ovh_token'    => env('OVH_AI_TOKEN', ''),
+    'ovh_model'    => env('OVH_AI_MODEL', 'Mistral-7B-Instruct-v0.3'),
 ];
